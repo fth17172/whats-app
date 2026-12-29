@@ -3,579 +3,731 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fatih × Fettah</title>
+  <title>F × F — Özel Hat</title>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0b141a;
-      --panel: #111b21;
-      --panel-2: #202c33;
-      --border: #2a3942;
-      --accent: #00a884;
-      --accent-soft: rgba(0, 168, 132, 0.16);
-      --me: #005c4b;
-      --other: #202c33;
-      --text: #e9edef;
-      --muted: #8696a0;
-      --danger: #f15c6d;
-      --blue: #53bdeb;
+      --bg: #06090f;
+      --surface: #0c121d;
+      --surface-2: #121b2b;
+      --surface-3: #18243a;
+      --line: rgba(148, 179, 224, 0.14);
+      --line-strong: rgba(0, 168, 255, 0.42);
+      --accent: #00a8ff;
+      --accent-ink: #04101a;
+      --me-bg: linear-gradient(155deg, #0d3a5c 0%, #09253d 100%);
+      --me-line: rgba(0, 168, 255, 0.34);
+      --text: #eef4fc;
+      --muted: #7c90ad;
+      --ok: #22d3ee;
+      --danger: #fb7185;
+      --radius: 16px;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
     body {
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      background: var(--bg);
+      font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(900px 420px at 50% -120px, rgba(0, 168, 255, 0.16), transparent 65%),
+        radial-gradient(600px 340px at 88% 100%, rgba(34, 211, 238, 0.08), transparent 60%),
+        var(--bg);
       color: var(--text);
-      height: 100dvh;
-      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
+    /* Giriş */
     #auth {
-      height: 100dvh; display: grid; place-items: center; padding: 20px;
-      background: radial-gradient(circle at top, #12262e, var(--bg) 60%);
+      height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
     }
-    .auth-card {
-      width: min(420px, 100%); background: var(--panel); border: 1px solid var(--border);
-      border-radius: 20px; padding: 26px; text-align: center;
+    .auth-shell {
+      width: min(400px, 100%);
+      background: rgba(12, 18, 29, 0.88);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 32px 26px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255,255,255,0.05);
+      backdrop-filter: blur(18px);
     }
-    .auth-card h1 { font-size: 24px; color: var(--accent); margin-bottom: 6px; }
-    .auth-card p { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
-    .url-inp {
-      width: 100%; padding: 10px 12px; border-radius: 12px; margin-bottom: 14px;
-      border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 13px;
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
     }
-    .who-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .who-btn {
-      padding: 18px 14px; border-radius: 14px; border: 1px solid var(--border);
-      background: var(--panel-2); color: var(--text); font-size: 16px; font-weight: 700; cursor: pointer;
+    .brand-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
     }
-    .who-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .auth-shell h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+    }
+    .auth-shell p {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+    .pick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .pick-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 18px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .pick-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--line-strong);
+      background: var(--surface-3);
+    }
+    .pick-btn strong { font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
+    .pick-btn span { font-size: 11.5px; color: var(--muted); }
 
-    #app { display: none; height: 100dvh; flex-direction: column; }
+    /* Ana Ekran */
+    #app {
+      display: none;
+      height: 100dvh;
+      max-width: 980px;
+      margin: 0 auto;
+      flex-direction: column;
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      background: rgba(9, 14, 23, 0.78);
+    }
+    @media (max-width: 980px) {
+      #app { border-left: 0; border-right: 0; }
+    }
+
     header {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 14px; background: var(--panel); border-bottom: 1px solid var(--border); gap: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: rgba(12, 18, 29, 0.9);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(14px);
     }
-    .peer-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .avatar {
-      width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
-      display: grid; place-items: center; font-weight: 800; font-size: 17px;
-      background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border);
+    .peer { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .mono-avatar {
+      width: 40px; height: 40px; border-radius: 13px; flex-shrink: 0;
+      display: grid; place-items: center;
+      font-weight: 750; font-size: 15px; letter-spacing: -0.02em;
+      background: linear-gradient(145deg, rgba(0,168,255,0.22), rgba(18,27,43,0.9));
+      border: 1px solid var(--line-strong);
+      color: var(--text);
     }
-    .status { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .status.ok { color: var(--accent); }
-    .status.err { color: var(--danger); }
-    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .icon-btn {
-      padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--panel-2); color: var(--text); font-size: 13px; cursor: pointer;
+    .peer-name { font-size: 15px; font-weight: 650; letter-spacing: -0.015em; }
+    .peer-sub {
+      font-size: 12px; color: var(--muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .icon-btn:hover { border-color: var(--accent); }
-    .icon-btn.danger { color: var(--danger); border-color: rgba(241,92,109,.35); }
-    .icon-btn.recording { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .peer-sub.ok { color: var(--ok); }
+    .peer-sub.err { color: var(--danger); }
 
-    #searchBar { display: none; padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--border); }
+    .toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      height: 35px; padding: 0 11px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--surface-2);
+      color: var(--text); font-size: 12.5px; font-weight: 550;
+      display: inline-flex; align-items: center; gap: 6px;
+      cursor: pointer; transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .btn:hover { border-color: var(--line-strong); background: var(--surface-3); }
+    .btn.primary {
+      background: var(--accent); color: var(--accent-ink);
+      border-color: transparent; font-weight: 700;
+    }
+    .btn.primary:hover { filter: brightness(1.06); }
+    .btn.danger { color: var(--danger); border-color: rgba(251, 113, 133, 0.28); }
+    .btn.rec { background: var(--danger); color: #fff; border-color: transparent; }
+
+    #searchBar {
+      display: none;
+      padding: 8px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
     #searchBar.open { display: block; }
     #searchInput {
-      width: 100%; padding: 8px 12px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--panel-2); color: var(--text); outline: none;
+      width: 100%; height: 36px; padding: 0 12px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--surface-2); color: var(--text); outline: none;
     }
+    #searchInput:focus { border-color: var(--line-strong); }
 
+    /* Akış */
     #feed {
-      flex: 1; overflow-y: auto; padding: 14px 16px;
-      display: flex; flex-direction: column; gap: 8px;
-      background-color: var(--bg);
-      background-image: radial-gradient(rgba(255,255,255,.04) 1px, transparent 1px);
-      background-size: 20px 20px;
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--surface-3) transparent;
     }
     .msg {
-      position: relative; max-width: min(78%, 540px); padding: 8px 11px 6px;
-      border-radius: 12px; background: var(--other); align-self: flex-start; word-break: break-word;
+      position: relative;
+      max-width: min(74%, 560px);
+      padding: 10px 13px 8px;
+      border-radius: 16px 16px 16px 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      align-self: flex-start;
+      word-break: break-word;
     }
-    .msg.me { align-self: flex-end; background: var(--me); border-top-right-radius: 4px; }
-    .msg:not(.me) { border-top-left-radius: 4px; }
-    .sender-name { font-size: 11px; font-weight: 700; color: var(--accent); margin-bottom: 2px; }
-    .msg.me .sender-name { display: none; }
-    .reply-box {
-      font-size: 12px; color: var(--muted); background: rgba(0,0,0,.22);
-      border-left: 3px solid var(--accent); padding: 4px 8px; border-radius: 6px; margin-bottom: 5px;
+    .msg.me {
+      align-self: flex-end;
+      border-radius: 16px 16px 5px 16px;
+      background: var(--me-bg);
+      border-color: var(--me-line);
     }
-    .msg-body { font-size: 14px; line-height: 1.4; white-space: pre-wrap; }
+    .msg-author {
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 3px;
+    }
+    .msg.me .msg-author { display: none; }
+    .reply-quote {
+      font-size: 12px; color: var(--muted);
+      background: rgba(6, 9, 15, 0.45);
+      border-left: 2.5px solid var(--accent);
+      padding: 5px 9px; border-radius: 7px; margin-bottom: 6px;
+    }
+    .msg-text { font-size: 14px; line-height: 1.48; white-space: pre-wrap; }
     .msg-foot {
       display: flex; justify-content: flex-end; align-items: center; gap: 5px;
-      margin-top: 4px; font-size: 10.5px; color: rgba(233,237,239,.65);
+      margin-top: 5px; font-size: 10.5px; color: var(--muted);
     }
-    .tick { color: var(--blue); font-size: 11px; }
-    .msg-tools {
-      display: none; position: absolute; top: -12px; right: 6px;
-      background: var(--panel); border: 1px solid var(--border); border-radius: 999px; padding: 2px 6px; gap: 4px;
+    .tick { color: var(--accent); font-weight: 700; }
+
+    .msg-actions {
+      display: none;
+      position: absolute; top: -13px; right: 10px;
+      background: var(--surface); border: 1px solid var(--line-strong);
+      border-radius: 999px; padding: 2px 6px; gap: 2px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
     }
-    .msg:hover .msg-tools { display: flex; }
-    .mini-act { background: none; border: 0; color: var(--text); cursor: pointer; font-size: 12px; padding: 2px; }
-    .reactions { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
-    .react-pill {
-      font-size: 11px; padding: 2px 6px; border-radius: 999px;
-      background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.12);
+    .msg:hover .msg-actions { display: flex; }
+    .act-btn {
+      background: none; border: 0; color: var(--text);
+      font-size: 12px; padding: 3px 5px; border-radius: 999px; cursor: pointer;
     }
-    .msg img.att, .msg img.gif-att { max-width: 100%; border-radius: 8px; margin-top: 4px; display: block; }
-    .msg audio { width: 220px; max-width: 100%; margin-top: 6px; height: 34px; }
-    .yt-card { margin-top: 6px; border-radius: 10px; overflow: hidden; background: #000; }
-    .yt-card iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; }
-    .file-link {
-      display: inline-block; margin-top: 6px; padding: 6px 10px; border-radius: 8px;
-      background: rgba(0,0,0,.25); color: inherit; font-size: 13px; text-decoration: none;
+    .act-btn:hover { background: var(--surface-3); }
+
+    .reactions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .react {
+      font-size: 11px; padding: 2px 7px; border-radius: 999px;
+      background: rgba(6, 9, 15, 0.5); border: 1px solid var(--line);
     }
 
-    #replyPreview {
-      display: none; padding: 8px 14px; background: var(--panel);
-      border-top: 1px solid var(--border); justify-content: space-between; align-items: center; gap: 10px;
-      font-size: 13px; color: var(--muted);
+    .msg img.media, .msg img.gif {
+      max-width: 100%; max-height: 340px; border-radius: 11px;
+      margin-top: 6px; display: block; object-fit: cover;
     }
-    #replyPreview.open { display: flex; }
+    .msg audio { width: 240px; max-width: 100%; height: 34px; margin-top: 6px; }
+    .yt-wrap {
+      margin-top: 8px; border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--line); background: #000;
+    }
+    .yt-wrap iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; }
+    .file-chip {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 6px;
+      padding: 7px 11px; border-radius: 10px; text-decoration: none; font-size: 13px;
+      color: var(--text); background: rgba(6, 9, 15, 0.45); border: 1px solid var(--line);
+    }
+
+    #replyStrip {
+      display: none; padding: 8px 18px;
+      background: var(--surface); border-top: 1px solid var(--line);
+      align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 12.5px; color: var(--muted);
+    }
+    #replyStrip.open { display: flex; }
 
     footer {
-      display: flex; gap: 6px; padding: 9px 10px;
-      background: var(--panel); border-top: 1px solid var(--border); align-items: center;
+      display: flex; align-items: center; gap: 8px;
+      padding: 11px 14px;
+      background: rgba(12, 18, 29, 0.94);
+      border-top: 1px solid var(--line);
     }
-    #text {
-      flex: 1; padding: 10px 13px; border-radius: 20px;
-      border: 1px solid var(--border); background: var(--panel-2); color: var(--text); outline: none;
+    #composer {
+      flex: 1; height: 42px; padding: 0 14px; border-radius: 12px;
+      border: 1px solid var(--line); background: var(--surface-2);
+      color: var(--text); font-size: 14px; outline: none;
     }
-    .send {
-      padding: 10px 15px; border-radius: 20px; border: 0;
-      background: var(--accent); color: #051019; font-weight: 800; cursor: pointer;
-    }
+    #composer:focus { border-color: var(--line-strong); }
 
-    #gifPanel {
-      display: none; position: fixed; bottom: 64px; left: 10px; right: 10px;
-      max-width: 520px; max-height: 360px; background: var(--panel);
-      border: 1px solid var(--border); border-radius: 16px; padding: 12px;
-      flex-direction: column; gap: 10px; z-index: 40;
+    /* GIF Paneli */
+    #gifDrawer {
+      display: none; position: fixed; bottom: 68px; left: 50%; transform: translateX(-50%);
+      width: min(500px, calc(100vw - 24px));
+      background: var(--surface); border: 1px solid var(--line-strong);
+      border-radius: 18px; padding: 12px; flex-direction: column; gap: 10px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7); z-index: 40;
     }
-    #gifPanel.open { display: flex; }
-    .gif-top { display: flex; gap: 8px; }
-    .gif-top input {
-      flex: 1; padding: 8px 10px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--panel-2); color: var(--text); outline: none;
+    #gifDrawer.open { display: flex; }
+    .gif-bar { display: flex; gap: 8px; }
+    .gif-bar input {
+      flex: 1; height: 36px; padding: 0 11px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--surface-2); color: var(--text); outline: none;
     }
-    .gif-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; overflow-y: auto; max-height: 250px; }
-    .gif-item { border-radius: 8px; overflow: hidden; border: 1px solid var(--border); cursor: pointer; aspect-ratio: 1 / 1; background: #000; }
-    .gif-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gif-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      max-height: 240px; overflow-y: auto;
+    }
+    .gif-tile {
+      aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden;
+      border: 1px solid var(--line); cursor: pointer; background: #000;
+    }
+    .gif-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    .modal {
-      position: fixed; inset: 0; background: rgba(4, 8, 15, .86);
-      display: none; place-items: center; padding: 16px; z-index: 60;
+    /* Modallar */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(4, 7, 13, 0.84);
+      backdrop-filter: blur(8px); display: none; place-items: center; padding: 18px; z-index: 60;
     }
-    .modal.open { display: grid; }
-    .modal-box {
-      width: min(560px, 100%); background: var(--panel); border: 1px solid var(--border);
-      border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px; text-align: center;
+    .overlay.open { display: grid; }
+    .dialog {
+      width: min(560px, 100%); background: var(--surface); border: 1px solid var(--line);
+      border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 14px;
+      text-align: center; box-shadow: 0 28px 80px rgba(0,0,0,0.7);
     }
-    .videos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    video { width: 100%; border-radius: 12px; background: #000; aspect-ratio: 4/3; object-fit: cover; }
-    .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-    .btn-accept { background: var(--accent); color: #051019; border: 0; padding: 10px 20px; border-radius: 999px; font-weight: 800; cursor: pointer; }
-    .btn-reject { background: var(--danger); color: #fff; border: 0; padding: 10px 20px; border-radius: 999px; font-weight: 800; cursor: pointer; }
+    .video-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    video { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 13px; background: #000; }
+    .dialog-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
   </style>
 </head>
 <body>
   <section id="auth">
-    <div class="auth-card">
-      <h1>Fatih × Fettah</h1>
-      <p>Kim olduğunu seç ve sohbete gir</p>
-      <input id="sbUrlInput" class="url-inp" placeholder="Supabase URL (https://xxxx.supabase.co) — boşsa yerel mod" />
-      <div class="who-grid">
-        <button class="who-btn" data-who="Fatih">Fatih</button>
-        <button class="who-btn" data-who="Fettah">Fettah</button>
+    <div class="auth-shell">
+      <div class="brand-mark"><span class="brand-dot"></span>Özel Hat • Supabase Sync</div>
+      <h1>Kimsin?</h1>
+      <p>Yalnızca Fatih ve Fettah için açık hat.</p>
+      <div class="pick-grid">
+        <button class="pick-btn" data-who="Fatih">
+          <strong>Fatih</strong>
+          <span>Odaya bağlan</span>
+        </button>
+        <button class="pick-btn" data-who="Fettah">
+          <strong>Fettah</strong>
+          <span>Odaya bağlan</span>
+        </button>
       </div>
     </div>
   </section>
 
   <section id="app">
     <header>
-      <div class="peer-info">
-        <div class="avatar" id="avatar">F</div>
+      <div class="peer">
+        <div class="mono-avatar" id="peerAvatar">FT</div>
         <div>
-          <div id="whoLabel" style="font-weight:700;">Fettah</div>
-          <div id="connStatus" class="status">Bağlanıyor...</div>
+          <div class="peer-name" id="peerName">Fettah</div>
+          <div class="peer-sub" id="statusText">Bağlanıyor...</div>
         </div>
       </div>
-      <div class="actions">
-        <button class="icon-btn" id="searchToggle" title="Ara">🔍</button>
-        <button class="icon-btn" id="camBtn" title="Kamera">📷</button>
-        <button class="icon-btn" id="audioCallBtn" title="Sesli Arama">📞</button>
-        <button class="icon-btn" id="videoCallBtn" title="Görüntülü Arama">🎥</button>
-        <button class="icon-btn danger" id="clearBtn" title="Temizle">🗑️</button>
+      <div class="toolbar">
+        <button class="btn" id="searchBtn">Ara</button>
+        <button class="btn" id="camBtn">Kamera</button>
+        <button class="btn" id="audioBtn">Sesli</button>
+        <button class="btn" id="videoBtn">Görüntülü</button>
+        <button class="btn danger" id="clearBtn">Temizle</button>
       </div>
     </header>
 
-    <div id="searchBar"><input id="searchInput" placeholder="Mesajlarda ara..." /></div>
+    <div id="searchBar">
+      <input id="searchInput" placeholder="Sohbette kelime ara..." />
+    </div>
+
     <main id="feed"></main>
 
-    <div id="replyPreview">
-      <span id="replyText"></span>
-      <button class="icon-btn" id="cancelReply">✕</button>
+    <div id="replyStrip">
+      <span id="replyLabel"></span>
+      <button class="btn" id="cancelReplyBtn">Vazgeç</button>
     </div>
 
     <footer>
       <input type="file" id="fileInput" hidden />
-      <button class="icon-btn" id="attachBtn" title="Dosya">📎</button>
-      <button class="icon-btn" id="gifBtn" title="GIF">GIF</button>
-      <button class="icon-btn" id="micBtn" title="Sesli Mesaj">🎤</button>
-      <input id="text" placeholder="Mesaj, YouTube veya GIF linki..." autocomplete="off" />
-      <button class="send" id="sendBtn">Gönder</button>
+      <button class="btn" id="fileBtn" title="Dosya yükle">+</button>
+      <button class="btn" id="gifBtn">GIF</button>
+      <button class="btn" id="micBtn">Ses</button>
+      <input id="composer" placeholder="Mesaj, YouTube veya GIF linki..." autocomplete="off" />
+      <button class="btn primary" id="sendBtn">Gönder</button>
     </footer>
   </section>
 
-  <div id="gifPanel">
-    <div class="gif-top">
-      <input id="gifSearch" placeholder="GIF ara veya URL yapıştır..." />
-      <button class="icon-btn" id="sendGifUrl">Yolla</button>
-      <button class="icon-btn danger" id="closeGif">✕</button>
+  <div id="gifDrawer">
+    <div class="gif-bar">
+      <input id="gifQuery" placeholder="GIF ara veya URL yapıştır..." />
+      <button class="btn primary" id="gifSendUrl">Yolla</button>
+      <button class="btn danger" id="gifClose">Kapat</button>
     </div>
     <div class="gif-grid" id="gifGrid"></div>
   </div>
 
-  <div class="modal" id="camModal">
-    <div class="modal-box">
-      <strong>Kamera</strong>
-      <video id="camPreview" autoplay playsinline muted></video>
-      <div class="row">
-        <button class="btn-accept" id="snapBtn">Fotoğraf Gönder</button>
-        <button class="btn-reject" id="closeCamBtn">Kapat</button>
+  <div class="overlay" id="camOverlay">
+    <div class="dialog">
+      <div style="font-weight:650;">Kamera</div>
+      <video id="camVideo" autoplay playsinline muted></video>
+      <div class="dialog-actions">
+        <button class="btn primary" id="snapBtn">Fotoğraf Gönder</button>
+        <button class="btn danger" id="camCloseBtn">Kapat</button>
       </div>
     </div>
   </div>
 
-  <div class="modal" id="incomingModal">
-    <div class="modal-box">
-      <h3 id="incomingTitle">Gelen Arama...</h3>
-      <p id="incomingSub" style="color:var(--muted);font-size:14px;">Cevaplamak istiyor musun?</p>
-      <div class="row">
-        <button class="btn-accept" id="acceptCallBtn">📞 Aç</button>
-        <button class="btn-reject" id="rejectCallBtn">✖ Reddet</button>
+  <div class="overlay" id="incomingOverlay">
+    <div class="dialog">
+      <div id="incomingTitle" style="font-size:18px;font-weight:700;">Gelen Arama</div>
+      <div id="incomingSub" style="font-size:13.5px;color:var(--muted);">Cevapla veya reddet</div>
+      <div class="dialog-actions">
+        <button class="btn primary" id="acceptBtn">Aç</button>
+        <button class="btn danger" id="rejectBtn">Reddet</button>
       </div>
     </div>
   </div>
 
-  <div class="modal" id="callModal">
-    <div class="modal-box">
-      <strong id="callTitle">Arama</strong>
-      <div class="videos">
+  <div class="overlay" id="callOverlay">
+    <div class="dialog">
+      <div id="callTitle" style="font-weight:650;">Arama</div>
+      <div class="video-pair">
         <video id="localVideo" autoplay playsinline muted></video>
         <video id="remoteVideo" autoplay playsinline></video>
       </div>
-      <div class="row">
-        <button class="icon-btn" id="muteBtn">🔇 Mikrofon</button>
-        <button class="btn-reject" id="hangupBtn">Kapat</button>
+      <div class="dialog-actions">
+        <button class="btn" id="muteBtn">Mikrofon Kapat</button>
+        <button class="btn danger" id="hangupBtn">Kapat</button>
       </div>
     </div>
   </div>
 
   <script>
-    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_mgXH_b7_EwI1JWlKjgzhvQ__yQnYJu8";
-    const SB_URL_STORAGE = "fth_ftt_sb_url_v1";
-    const ROOM_TOPIC = "fth-ftt-private-v3/chat";
-    const TYPING_TOPIC = "fth-ftt-private-v3/typing";
-    const REACT_TOPIC = "fth-ftt-private-v3/react";
-    const STORAGE_KEY = "fth_ftt_history_v3";
+    const SUPABASE_URL = "https://rhjsvgyfrzxwkilqsghj.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_mgXH_b7_EwI1JWlKjgzhvQ__yQnYJu8";
     const BROKER = "wss://broker.hivemq.com:8884/mqtt";
+    const TOPIC_CHAT = "ff-hat-v4/chat";
+    const TOPIC_TYPING = "ff-hat-v4/typing";
+    const TOPIC_REACT = "ff-hat-v4/react";
+    const LOCAL_KEY = "ff_hat_cache_v4";
 
-    const LOCAL_GIFS = [
-      { tags: "selam merhaba hi hey", url: "https://media.giphy.com/media/ASd0Ukj0y3qMM/giphy.gif" },
-      { tags: "gül komik laugh haha lol", url: "https://media.giphy.com/media/10JhviFuU2gWD6/giphy.gif" },
-      { tags: "alkış bravo clap", url: "https://media.giphy.com/media/l3q2XhfQ8oCkm1Ts4/giphy.gif" },
-      { tags: "dans party dance", url: "https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif" },
-      { tags: "şok oha omg what", url: "https://media.giphy.com/media/5VKbvrjxpVJCM/giphy.gif" },
+    const GIFS = [
+      { tags: "selam merhaba hi", url: "https://media.giphy.com/media/ASd0Ukj0y3qMM/giphy.gif" },
+      { tags: "gul komik haha lol", url: "https://media.giphy.com/media/10JhviFuU2gWD6/giphy.gif" },
+      { tags: "alkis bravo", url: "https://media.giphy.com/media/l3q2XhfQ8oCkm1Ts4/giphy.gif" },
+      { tags: "dans parti", url: "https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif" },
+      { tags: "sok oha what", url: "https://media.giphy.com/media/5VKbvrjxpVJCM/giphy.gif" },
       { tags: "tamam ok onay", url: "https://media.giphy.com/media/111ebonMs90YLu/giphy.gif" },
-      { tags: "ağla üzül sad cry", url: "https://media.giphy.com/media/d2lcHJTG5Tscg/giphy.gif" },
-      { tags: "kedi cat tatlı", url: "https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif" },
-      { tags: "ateş fire havalı", url: "https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif" },
-      { tags: "kalp love aşk", url: "https://media.giphy.com/media/26FLdmIp6wJr91JAI/giphy.gif" },
-      { tags: "bekle wait hmm", url: "https://media.giphy.com/media/tXL4FHPSnVJ0A/giphy.gif" },
-      { tags: "görüşürüz bye bb", url: "https://media.giphy.com/media/42D3CxaINsAFemFuId/giphy.gif" }
+      { tags: "uzgun agla sad", url: "https://media.giphy.com/media/d2lcHJTG5Tscg/giphy.gif" },
+      { tags: "kedi cat", url: "https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif" },
+      { tags: "ates fire", url: "https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif" },
+      { tags: "kalp love", url: "https://media.giphy.com/media/26FLdmIp6wJr91JAI/giphy.gif" },
+      { tags: "bekle wait", url: "https://media.giphy.com/media/tXL4FHPSnVJ0A/giphy.gif" },
+      { tags: "gorusuruz bye", url: "https://media.giphy.com/media/42D3CxaINsAFemFuId/giphy.gif" }
     ];
 
-    let me = null, peer = null, sb = null, mqttClient = null;
-    let activeCall = null, pendingCall = null, localStream = null, camStream = null;
-    let mediaRecorder = null, audioChunks = [], replyToText = null, typingTimer = null, isMuted = false;
-
-    const seenIds = new Set();
-    const msgStore = new Map();
     const $ = (id) => document.getElementById(id);
+    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
-    $("sbUrlInput").value = localStorage.getItem(SB_URL_STORAGE) || "";
+    let me = null, mqttClient = null, peer = null;
+    let activeCall = null, pendingCall = null, localStream = null, camStream = null;
+    let recorder = null, audioChunks = [], replyRef = null, typingTimeout = null, muted = false;
+    let ringTimer = null, audioCtx = null;
 
-    function setStatus(text, type = "") {
-      const el = $("connStatus");
+    const seen = new Set();
+    const store = new Map();
+
+    function setStatus(text, cls = "") {
+      const el = $("statusText");
       el.textContent = text;
-      el.className = "status " + type;
+      el.className = "peer-sub " + cls;
     }
 
-    function extractYouTubeId(text) {
+    function playRing() {
+      stopRing();
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const pulse = () => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = 660;
+          gain.gain.value = 0.06;
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.25);
+        };
+        pulse();
+        ringTimer = setInterval(pulse, 1100);
+      } catch {}
+    }
+
+    function stopRing() {
+      clearInterval(ringTimer);
+      ringTimer = null;
+    }
+
+    function ytId(text) {
       const m = text.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{11})/);
       return m ? m[1] : null;
     }
 
-    function isGifUrl(text) {
+    function isGif(text) {
       return /^https?:\/\/\S+\.(gif|webp)(\?\S*)?$/i.test(text.trim());
-    }
-
-    async function loadHistory() {
-      if (sb) {
-        const { data, error } = await sb.from("messages").select("*").order("ts", { ascending: true }).limit(200);
-        if (!error && data) {
-          data.forEach((row) => renderMsg({
-            id: row.id, sender: row.sender, text: row.text,
-            replyTo: row.reply_to, file: row.file_json, reactions: row.reactions || {}, ts: row.ts
-          }));
-          return;
-        }
-        setStatus("DB okuma hatası (yerel mod)", "err");
-      }
-      try {
-        JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]").forEach(renderMsg);
-      } catch {}
     }
 
     function saveLocal(msg) {
       try {
-        const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-        if (!list.some((x) => x.id === msg.id)) list.push(msg);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(-300)));
+        const arr = JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]");
+        if (!arr.some((x) => x.id === msg.id)) arr.push(msg);
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(arr.slice(-250)));
       } catch {}
     }
 
-    function renderReactions(el, reactions = {}) {
+    function paintReactions(el, reactions = {}) {
       let box = el.querySelector(".reactions");
-      const entries = Object.entries(reactions).filter(([, c]) => c > 0);
+      const entries = Object.entries(reactions).filter(([, n]) => n > 0);
       if (!entries.length) { box?.remove(); return; }
       if (!box) { box = document.createElement("div"); box.className = "reactions"; el.appendChild(box); }
       box.replaceChildren();
-      entries.forEach(([emoji, count]) => {
-        const pill = document.createElement("span");
-        pill.className = "react-pill";
-        pill.textContent = `${emoji} ${count}`;
-        box.appendChild(pill);
+      entries.forEach(([emoji, n]) => {
+        const chip = document.createElement("span");
+        chip.className = "react";
+        chip.textContent = `${emoji} ${n}`;
+        box.appendChild(chip);
       });
     }
 
-    function renderMsg(msg) {
-      if (!msg?.id || seenIds.has(msg.id)) return;
-      seenIds.add(msg.id);
-      msgStore.set(msg.id, msg);
+    function renderMessage(msg) {
+      if (!msg?.id || seen.has(msg.id)) return;
+      seen.add(msg.id);
+      store.set(msg.id, msg);
 
-      const div = document.createElement("div");
-      div.className = "msg" + (msg.sender === me ? " me" : "");
-      div.dataset.id = msg.id;
-      div.dataset.text = (msg.text || "").toLowerCase();
+      const card = document.createElement("article");
+      card.className = "msg" + (msg.sender === me ? " me" : "");
+      card.dataset.id = msg.id;
+      card.dataset.search = (msg.text || "").toLowerCase();
 
-      const tools = document.createElement("div");
-      tools.className = "msg-tools";
-      const repBtn = document.createElement("button");
-      repBtn.className = "mini-act";
-      repBtn.textContent = "↩";
-      repBtn.onclick = () => {
-        replyToText = `${msg.sender}: ${(msg.text || msg.file?.name || "Medya").slice(0, 60)}`;
-        $("replyText").textContent = "↩ " + replyToText;
-        $("replyPreview").classList.add("open");
-        $("text").focus();
+      const actions = document.createElement("div");
+      actions.className = "msg-actions";
+      const replyBtn = document.createElement("button");
+      replyBtn.className = "act-btn";
+      replyBtn.textContent = "Yanıtla";
+      replyBtn.onclick = () => {
+        replyRef = `${msg.sender}: ${(msg.text || msg.file?.name || "Medya").slice(0, 64)}`;
+        $("replyLabel").textContent = replyRef;
+        $("replyStrip").classList.add("open");
+        $("composer").focus();
       };
-      tools.appendChild(repBtn);
+      actions.appendChild(replyBtn);
       ["👍", "😂", "❤️"].forEach((emoji) => {
         const b = document.createElement("button");
-        b.className = "mini-act";
+        b.className = "act-btn";
         b.textContent = emoji;
-        b.onclick = () => sendReaction(msg.id, emoji);
-        tools.appendChild(b);
+        b.onclick = () => addReaction(msg.id, emoji);
+        actions.appendChild(b);
       });
-      div.appendChild(tools);
+      card.appendChild(actions);
 
-      const senderEl = document.createElement("div");
-      senderEl.className = "sender-name";
-      senderEl.textContent = msg.sender || "";
-      div.appendChild(senderEl);
+      const author = document.createElement("div");
+      author.className = "msg-author";
+      author.textContent = msg.sender;
+      card.appendChild(author);
 
       if (msg.replyTo) {
-        const rb = document.createElement("div");
-        rb.className = "reply-box";
-        rb.textContent = msg.replyTo;
-        div.appendChild(rb);
+        const q = document.createElement("div");
+        q.className = "reply-quote";
+        q.textContent = msg.replyTo;
+        card.appendChild(q);
       }
 
       if (msg.text) {
-        if (isGifUrl(msg.text)) {
+        if (isGif(msg.text)) {
           const img = document.createElement("img");
-          img.className = "gif-att";
+          img.className = "gif";
           img.src = msg.text.trim();
           img.alt = "gif";
-          div.appendChild(img);
+          card.appendChild(img);
         } else {
-          const body = document.createElement("div");
-          body.className = "msg-body";
-          body.textContent = msg.text;
-          div.appendChild(body);
+          const t = document.createElement("div");
+          t.className = "msg-text";
+          t.textContent = msg.text;
+          card.appendChild(t);
         }
-        const ytId = extractYouTubeId(msg.text);
-        if (ytId) {
-          const card = document.createElement("div");
-          card.className = "yt-card";
+        const id = ytId(msg.text);
+        if (id) {
+          const wrap = document.createElement("div");
+          wrap.className = "yt-wrap";
           const iframe = document.createElement("iframe");
-          iframe.src = `https://www.youtube.com/embed/${ytId}`;
-          iframe.allowFullscreen = true;
+          iframe.src = `https://www.youtube.com/embed/${id}`;
           iframe.loading = "lazy";
-          card.appendChild(iframe);
-          div.appendChild(card);
+          iframe.allowFullscreen = true;
+          wrap.appendChild(iframe);
+          card.appendChild(wrap);
         }
       }
 
       if (msg.file?.data) {
         if (msg.file.type?.startsWith("image/")) {
           const img = document.createElement("img");
-          img.className = "att";
+          img.className = "media";
           img.src = msg.file.data;
-          div.appendChild(img);
+          card.appendChild(img);
         } else if (msg.file.type?.startsWith("audio/")) {
           const aud = document.createElement("audio");
           aud.controls = true;
           aud.src = msg.file.data;
-          div.appendChild(aud);
+          card.appendChild(aud);
         } else {
           const a = document.createElement("a");
-          a.className = "file-link";
+          a.className = "file-chip";
           a.href = msg.file.data;
           a.download = msg.file.name || "dosya";
-          a.textContent = `📄 ${msg.file.name || "Dosya"}`;
-          div.appendChild(a);
+          a.textContent = msg.file.name || "Dosya";
+          card.appendChild(a);
         }
       }
 
-      renderReactions(div, msg.reactions);
+      paintReactions(card, msg.reactions);
 
       const foot = document.createElement("div");
       foot.className = "msg-foot";
-      const t = document.createElement("span");
-      t.textContent = new Date(msg.ts || Date.now()).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-      foot.appendChild(t);
+      const clock = document.createElement("span");
+      clock.textContent = new Date(msg.ts || Date.now()).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+      foot.appendChild(clock);
       if (msg.sender === me) {
         const tick = document.createElement("span");
         tick.className = "tick";
         tick.textContent = "✓✓";
         foot.appendChild(tick);
       }
-      div.appendChild(foot);
+      card.appendChild(foot);
 
-      $("feed").appendChild(div);
+      $("feed").appendChild(card);
       $("feed").scrollTop = $("feed").scrollHeight;
     }
 
-    async function sendReaction(id, emoji) {
-      const msg = msgStore.get(id);
+    async function loadHistory() {
+      if (sb) {
+        const { data, error } = await sb.from("messages").select("*").order("ts", { ascending: true }).limit(200);
+        if (!error && data) {
+          data.forEach((r) => renderMessage({
+            id: r.id, sender: r.sender, text: r.text,
+            replyTo: r.reply_to, file: r.file_json, reactions: r.reactions || {}, ts: r.ts
+          }));
+          return;
+        }
+        setStatus("Supabase okuma hatası • Yerel önbellek", "err");
+      }
+      try { JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]").forEach(renderMessage); } catch {}
+    }
+
+    async function addReaction(id, emoji) {
+      const msg = store.get(id);
       if (!msg) return;
       msg.reactions = msg.reactions || {};
       msg.reactions[emoji] = (msg.reactions[emoji] || 0) + 1;
       const el = document.querySelector(`.msg[data-id="${CSS.escape(id)}"]`);
-      if (el) renderReactions(el, msg.reactions);
-      mqttClient?.publish(REACT_TOPIC, JSON.stringify({ id, emoji }));
+      if (el) paintReactions(el, msg.reactions);
+      mqttClient?.publish(TOPIC_REACT, JSON.stringify({ id, reactions: msg.reactions }));
       if (sb) await sb.from("messages").update({ reactions: msg.reactions }).eq("id", id);
     }
 
-    async function publishMsg(payload) {
+    async function sendPayload(payload) {
       const msg = {
         id: crypto.randomUUID(),
         sender: me,
         text: payload.text || "",
-        replyTo: replyToText || null,
+        replyTo: replyRef || null,
         file: payload.file || null,
         reactions: {},
         ts: Date.now()
       };
-      replyToText = null;
-      $("replyPreview").classList.remove("open");
+      replyRef = null;
+      $("replyStrip").classList.remove("open");
 
-      renderMsg(msg);
+      renderMessage(msg);
       saveLocal(msg);
-      mqttClient?.publish(ROOM_TOPIC, JSON.stringify(msg));
+      mqttClient?.publish(TOPIC_CHAT, JSON.stringify(msg));
 
       if (sb) {
         const { error } = await sb.from("messages").insert({
           id: msg.id, sender: msg.sender, text: msg.text,
           reply_to: msg.replyTo, file_json: msg.file, reactions: msg.reactions, ts: msg.ts
         });
-        if (error) setStatus("DB yazma hatası", "err");
+        if (error) setStatus("DB yazma hatası • MQTT aktif", "err");
       }
     }
 
     function renderGifs(q = "") {
-      const query = q.trim().toLowerCase();
-      const filtered = query ? LOCAL_GIFS.filter((g) => g.tags.includes(query)) : LOCAL_GIFS;
-      const list = filtered.length ? filtered : LOCAL_GIFS;
+      const term = q.trim().toLowerCase();
+      const list = term ? GIFS.filter((g) => g.tags.includes(term)) : GIFS;
+      const items = list.length ? list : GIFS;
       $("gifGrid").replaceChildren();
-      list.forEach((g) => {
-        const box = document.createElement("div");
-        box.className = "gif-item";
+      items.forEach((g) => {
+        const tile = document.createElement("div");
+        tile.className = "gif-tile";
         const img = document.createElement("img");
         img.src = g.url;
         img.loading = "lazy";
         img.alt = "gif";
-        box.appendChild(img);
-        box.onclick = () => {
-          publishMsg({ text: g.url });
-          $("gifPanel").classList.remove("open");
+        tile.appendChild(img);
+        tile.onclick = () => {
+          sendPayload({ text: g.url });
+          $("gifDrawer").classList.remove("open");
         };
-        $("gifGrid").appendChild(box);
+        $("gifGrid").appendChild(tile);
       });
     }
 
     function initPeer() {
-      const myId = me === "Fatih" ? "fth-oda-fatih-991" : "fth-oda-fettah-991";
-      peer = new Peer(myId);
+      const id = me === "Fatih" ? "ff-hat-fatih-991" : "ff-hat-fettah-991";
+      peer = new Peer(id);
       peer.on("call", (call) => {
         pendingCall = call;
-        const wantVideo = Boolean(call.metadata?.video);
-        $("incomingTitle").textContent = wantVideo ? "Gelen Görüntülü Arama" : "Gelen Sesli Arama";
-        $("incomingSub").textContent = `${me === "Fatih" ? "Fettah" : "Fatih"} arıyor...`;
-        $("incomingModal").classList.add("open");
+        const other = me === "Fatih" ? "Fettah" : "Fatih";
+        $("incomingTitle").textContent = call.metadata?.video ? "Gelen Görüntülü Arama" : "Gelen Sesli Arama";
+        $("incomingSub").textContent = `${other} arıyor`;
+        $("incomingOverlay").classList.add("open");
+        playRing();
       });
     }
 
-    $("acceptCallBtn").onclick = async () => {
-      if (!pendingCall) return;
-      const call = pendingCall;
-      pendingCall = null;
-      $("incomingModal").classList.remove("open");
-      const wantVideo = Boolean(call.metadata?.video);
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: wantVideo });
-      startCallUI(stream, wantVideo ? "Görüntülü Arama" : "Sesli Arama");
-      call.answer(stream);
-      attachCall(call);
-    };
-
-    $("rejectCallBtn").onclick = () => {
-      pendingCall?.close();
-      pendingCall = null;
-      $("incomingModal").classList.remove("open");
-    };
-
-    function startCallUI(stream, title) {
+    function openCallUI(stream, title) {
       localStream = stream;
-      isMuted = false;
-      $("muteBtn").textContent = "🔇 Mikrofon";
+      muted = false;
+      $("muteBtn").textContent = "Mikrofon Kapat";
       $("localVideo").srcObject = stream;
       $("callTitle").textContent = title;
-      $("callModal").classList.add("open");
-    }
-
-    function attachCall(call) {
-      activeCall = call;
-      call.on("stream", (remoteStream) => { $("remoteVideo").srcObject = remoteStream; });
-      call.on("close", () => {
-        if (activeCall === call) hangup();
-      });
+      $("callOverlay").classList.add("open");
     }
 
     function hangup() {
+      stopRing();
       const c = activeCall;
       activeCall = null;
       c?.close();
@@ -583,169 +735,192 @@
       localStream = null;
       $("localVideo").srcObject = null;
       $("remoteVideo").srcObject = null;
-      $("callModal").classList.remove("open");
+      $("callOverlay").classList.remove("open");
     }
 
     async function startCall(video) {
-      const targetId = me === "Fatih" ? "fth-oda-fettah-991" : "fth-oda-fatih-991";
+      const target = me === "Fatih" ? "ff-hat-fettah-991" : "ff-hat-fatih-991";
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video });
-      startCallUI(stream, video ? "Görüntülü Arama" : "Sesli Arama");
-      const call = peer.call(targetId, stream, { metadata: { video } });
-      attachCall(call);
+      openCallUI(stream, video ? "Görüntülü Arama" : "Sesli Arama");
+      const call = peer.call(target, stream, { metadata: { video } });
+      activeCall = call;
+      call.on("stream", (remote) => { $("remoteVideo").srcObject = remote; });
+      call.on("close", () => { if (activeCall === call) hangup(); });
     }
 
-    async function startSession(who) {
+    async function enterRoom(who) {
       me = who;
-      const sbUrl = $("sbUrlInput").value.trim();
-      if (sbUrl) {
-        localStorage.setItem(SB_URL_STORAGE, sbUrl);
-        if (window.supabase) sb = window.supabase.createClient(sbUrl, SUPABASE_PUBLISHABLE_KEY);
-      }
-
+      const peerLabel = who === "Fatih" ? "Fettah" : "Fatih";
       $("auth").style.display = "none";
       $("app").style.display = "flex";
-      $("whoLabel").textContent = me === "Fatih" ? "Fettah" : "Fatih";
-      $("avatar").textContent = $("whoLabel").textContent[0];
+      $("peerName").textContent = peerLabel;
+      $("peerAvatar").textContent = peerLabel.slice(0, 2).toUpperCase();
 
       await loadHistory();
       renderGifs();
       initPeer();
 
       if (sb) {
-        sb.channel("public:messages")
+        sb.channel("ff-messages-live")
           .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, (p) => {
             const r = p.new;
-            renderMsg({ id: r.id, sender: r.sender, text: r.text, replyTo: r.reply_to, file: r.file_json, reactions: r.reactions || {}, ts: r.ts });
+            renderMessage({ id: r.id, sender: r.sender, text: r.text, replyTo: r.reply_to, file: r.file_json, reactions: r.reactions || {}, ts: r.ts });
+          })
+          .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages" }, (p) => {
+            const r = p.new;
+            const m = store.get(r.id);
+            if (m) m.reactions = r.reactions || {};
+            const el = document.querySelector(`.msg[data-id="${CSS.escape(r.id)}"]`);
+            if (el) paintReactions(el, r.reactions || {});
           })
           .subscribe();
       }
 
       mqttClient = mqtt.connect(BROKER);
       mqttClient.on("connect", () => {
-        setStatus(sb ? "Çevrimiçi (Ortak DB)" : "Çevrimiçi (Yerel)", "ok");
-        mqttClient.subscribe([ROOM_TOPIC, TYPING_TOPIC, REACT_TOPIC]);
+        setStatus(sb ? "Senkron • Supabase + MQTT" : "Yerel • MQTT", "ok");
+        mqttClient.subscribe([TOPIC_CHAT, TOPIC_TYPING, TOPIC_REACT]);
       });
-
       mqttClient.on("message", (topic, raw) => {
         try {
           const data = JSON.parse(raw.toString());
-          if (topic === ROOM_TOPIC && !seenIds.has(data.id)) {
-            renderMsg(data);
+          if (topic === TOPIC_CHAT && !seen.has(data.id)) {
+            renderMessage(data);
             saveLocal(data);
-          } else if (topic === TYPING_TOPIC && data.sender !== me) {
+          } else if (topic === TOPIC_TYPING && data.sender !== me) {
             setStatus("yazıyor...", "ok");
-            clearTimeout(typingTimer);
-            typingTimer = setTimeout(() => setStatus(sb ? "Çevrimiçi (Ortak DB)" : "Çevrimiçi (Yerel)", "ok"), 1800);
-          } else if (topic === REACT_TOPIC) {
-            const msg = msgStore.get(data.id);
-            if (msg) {
-              msg.reactions = msg.reactions || {};
-              msg.reactions[data.emoji] = (msg.reactions[data.emoji] || 0) + 1;
-              const el = document.querySelector(`.msg[data-id="${CSS.escape(data.id)}"]`);
-              if (el) renderReactions(el, msg.reactions);
-            }
+            clearTimeout(typingTimeout);
+            typingTimeout = setTimeout(() => setStatus(sb ? "Senkron • Supabase + MQTT" : "Yerel • MQTT", "ok"), 1600);
+          } else if (topic === TOPIC_REACT) {
+            const m = store.get(data.id);
+            if (m) m.reactions = data.reactions || {};
+            const el = document.querySelector(`.msg[data-id="${CSS.escape(data.id)}"]`);
+            if (el) paintReactions(el, data.reactions || {});
           }
         } catch {}
       });
     }
 
-    document.querySelectorAll(".who-btn").forEach((b) => b.addEventListener("click", () => startSession(b.dataset.who)));
-
+    document.querySelectorAll(".pick-btn").forEach((b) => b.onclick = () => enterRoom(b.dataset.who));
     $("sendBtn").onclick = () => {
-      const text = $("text").value.trim();
+      const text = $("composer").value.trim();
       if (!text) return;
-      $("text").value = "";
-      publishMsg({ text });
+      $("composer").value = "";
+      sendPayload({ text });
     };
-    $("text").addEventListener("keydown", (e) => {
+    $("composer").addEventListener("keydown", (e) => {
       if (e.key === "Enter") $("sendBtn").click();
-      else mqttClient?.publish(TYPING_TOPIC, JSON.stringify({ sender: me }));
+      else mqttClient?.publish(TOPIC_TYPING, JSON.stringify({ sender: me }));
     });
 
-    $("cancelReply").onclick = () => { replyToText = null; $("replyPreview").classList.remove("open"); };
-    $("searchToggle").onclick = () => $("searchBar").classList.toggle("open");
+    $("cancelReplyBtn").onclick = () => { replyRef = null; $("replyStrip").classList.remove("open"); };
+    $("searchBtn").onclick = () => { $("searchBar").classList.toggle("open"); $("searchInput").focus(); };
     $("searchInput").oninput = (e) => {
-      const q = e.target.value.toLowerCase();
-      document.querySelectorAll(".msg").forEach((el) => { el.style.display = !q || el.dataset.text.includes(q) ? "" : "none"; });
+      const q = e.target.value.trim().toLowerCase();
+      document.querySelectorAll(".msg").forEach((el) => {
+        el.style.display = !q || el.dataset.search.includes(q) ? "" : "none";
+      });
     };
 
-    $("gifBtn").onclick = () => $("gifPanel").classList.toggle("open");
-    $("closeGif").onclick = () => $("gifPanel").classList.remove("open");
-    $("gifSearch").oninput = (e) => renderGifs(e.target.value);
-    $("gifSearch").addEventListener("keydown", (e) => { if (e.key === "Enter") $("sendGifUrl").click(); });
-    $("sendGifUrl").onclick = () => {
-      const v = $("gifSearch").value.trim();
-      if (/^https?:\/\//i.test(v)) {
-        publishMsg({ text: v });
-        $("gifSearch").value = "";
-        $("gifPanel").classList.remove("open");
+    $("gifBtn").onclick = () => $("gifDrawer").classList.toggle("open");
+    $("gifClose").onclick = () => $("gifDrawer").classList.remove("open");
+    $("gifQuery").oninput = (e) => renderGifs(e.target.value);
+    $("gifQuery").addEventListener("keydown", (e) => { if (e.key === "Enter") $("gifSendUrl").click(); });
+    $("gifSendUrl").onclick = () => {
+      const u = $("gifQuery").value.trim();
+      if (/^https?:\/\//i.test(u)) {
+        sendPayload({ text: u });
+        $("gifQuery").value = "";
+        $("gifDrawer").classList.remove("open");
       }
     };
 
-    $("attachBtn").onclick = () => $("fileInput").click();
+    $("fileBtn").onclick = () => $("fileInput").click();
     $("fileInput").onchange = (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => publishMsg({ file: { name: file.name, type: file.type, data: reader.result } });
+      reader.onload = () => sendPayload({ file: { name: file.name, type: file.type, data: reader.result } });
       reader.readAsDataURL(file);
       e.target.value = "";
     };
 
     $("micBtn").onclick = async () => {
-      if (mediaRecorder && mediaRecorder.state === "recording") {
-        mediaRecorder.stop();
-        $("micBtn").classList.remove("recording");
+      if (recorder && recorder.state === "recording") {
+        recorder.stop();
+        $("micBtn").classList.remove("rec");
+        $("micBtn").textContent = "Ses";
         return;
       }
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       audioChunks = [];
-      mediaRecorder = new MediaRecorder(stream);
-      mediaRecorder.ondataavailable = (e) => audioChunks.push(e.data);
-      mediaRecorder.onstop = () => {
+      recorder = new MediaRecorder(stream);
+      recorder.ondataavailable = (e) => audioChunks.push(e.data);
+      recorder.onstop = () => {
         const blob = new Blob(audioChunks, { type: "audio/webm" });
         const reader = new FileReader();
-        reader.onload = () => publishMsg({ file: { name: "sesli-mesaj.webm", type: "audio/webm", data: reader.result } });
+        reader.onload = () => sendPayload({ file: { name: "ses.webm", type: "audio/webm", data: reader.result } });
         reader.readAsDataURL(blob);
         stream.getTracks().forEach((t) => t.stop());
       };
-      mediaRecorder.start();
-      $("micBtn").classList.add("recording");
+      recorder.start();
+      $("micBtn").classList.add("rec");
+      $("micBtn").textContent = "Durdur";
     };
 
     $("camBtn").onclick = async () => {
       camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-      $("camPreview").srcObject = camStream;
-      $("camModal").classList.add("open");
+      $("camVideo").srcObject = camStream;
+      $("camOverlay").classList.add("open");
     };
     $("snapBtn").onclick = () => {
-      const v = $("camPreview"), c = document.createElement("canvas");
+      const v = $("camVideo"), c = document.createElement("canvas");
       c.width = v.videoWidth || 640; c.height = v.videoHeight || 480;
       c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
-      publishMsg({ file: { name: `kamera-${Date.now()}.jpg`, type: "image/jpeg", data: c.toDataURL("image/jpeg", 0.82) } });
-      $("closeCamBtn").click();
+      sendPayload({ file: { name: `foto-${Date.now()}.jpg`, type: "image/jpeg", data: c.toDataURL("image/jpeg", 0.82) } });
+      $("camCloseBtn").click();
     };
-    $("closeCamBtn").onclick = () => {
+    $("camCloseBtn").onclick = () => {
       camStream?.getTracks().forEach((t) => t.stop());
       camStream = null;
-      $("camModal").classList.remove("open");
+      $("camOverlay").classList.remove("open");
     };
 
-    $("audioCallBtn").onclick = () => startCall(false);
-    $("videoCallBtn").onclick = () => startCall(true);
-    $("hangupBtn").onclick = hangup;
+    $("audioBtn").onclick = () => startCall(false);
+    $("videoBtn").onclick = () => startCall(true);
+    $("acceptBtn").onclick = async () => {
+      stopRing();
+      if (!pendingCall) return;
+      const call = pendingCall;
+      pendingCall = null;
+      $("incomingOverlay").classList.remove("open");
+      const video = Boolean(call.metadata?.video);
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video });
+      openCallUI(stream, video ? "Görüntülü Arama" : "Sesli Arama");
+      call.answer(stream);
+      activeCall = call;
+      call.on("stream", (remote) => { $("remoteVideo").srcObject = remote; });
+      call.on("close", () => { if (activeCall === call) hangup(); });
+    };
+    $("rejectBtn").onclick = () => {
+      stopRing();
+      pendingCall?.close();
+      pendingCall = null;
+      $("incomingOverlay").classList.remove("open");
+    };
     $("muteBtn").onclick = () => {
       if (!localStream) return;
-      isMuted = !isMuted;
-      localStream.getAudioTracks().forEach((t) => (t.enabled = !isMuted));
-      $("muteBtn").textContent = isMuted ? "🔈 Aç" : "🔇 Mikrofon";
+      muted = !muted;
+      localStream.getAudioTracks().forEach((t) => (t.enabled = !muted));
+      $("muteBtn").textContent = muted ? "Mikrofon Aç" : "Mikrofon Kapat";
     };
+    $("hangupBtn").onclick = hangup;
 
     $("clearBtn").onclick = () => {
-      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(LOCAL_KEY);
       $("feed").replaceChildren();
-      seenIds.clear();
-      msgStore.clear();
+      seen.clear();
+      store.clear();
     };
   </script>
 </body>
