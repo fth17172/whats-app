@@ -3,300 +3,357 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#070b14" />
+  <meta name="theme-color" content="#060913" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>F × F — Liquid Glass</title>
+  <title>Pulse — Liquid Glass</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #050811;
-      --glass: rgba(18, 26, 44, 0.54);
-      --glass-hi: rgba(34, 48, 78, 0.72);
-      --rim: rgba(255, 255, 255, 0.24);
-      --line: rgba(255, 255, 255, 0.11);
-      --ink: #f6f9ff;
-      --muted: #98a8c2;
-      --accent: #0a84ff;
-      --mint: #32d74b;
-      --warn: #ffd60a;
-      --danger: #ff453a;
-      --read: #38bdf8;
+      --bg: #060913;
+      --glass: rgba(16, 23, 40, 0.56);
+      --glass-2: rgba(26, 37, 64, 0.74);
+      --rim: rgba(255, 255, 255, 0.25);
+      --hair: rgba(255, 255, 255, 0.11);
+      --ink: #f7faff;
+      --sub: #95a5c0;
+      --blue: #0a84ff;
+      --cyan: #38bdf8;
+      --green: #32d74b;
+      --amber: #ffd60a;
+      --red: #ff453a;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body { height: 100%; overflow: hidden; }
     body {
-      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+      font-family: "Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif;
       color: var(--ink);
       background:
-        radial-gradient(820px 520px at 14% 8%, rgba(10, 132, 255, 0.30), transparent 62%),
-        radial-gradient(660px 460px at 88% 14%, rgba(168, 85, 247, 0.22), transparent 62%),
-        radial-gradient(760px 540px at 52% 102%, rgba(50, 215, 75, 0.14), transparent 64%),
+        radial-gradient(900px 540px at 12% 4%, rgba(56, 189, 248, 0.26), transparent 60%),
+        radial-gradient(760px 520px at 90% 18%, rgba(129, 140, 248, 0.22), transparent 62%),
+        radial-gradient(820px 580px at 50% 105%, rgba(50, 215, 75, 0.12), transparent 65%),
         var(--bg);
       -webkit-font-smoothing: antialiased;
     }
 
-    .lg {
+    .glass {
       background: var(--glass);
-      backdrop-filter: blur(44px) saturate(195%);
-      -webkit-backdrop-filter: blur(44px) saturate(195%);
-      border: 1px solid var(--line);
-      box-shadow:
-        inset 0 1px 0 var(--rim),
-        inset 0 -1px 0 rgba(255, 255, 255, 0.05),
-        0 28px 90px rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(46px) saturate(195%);
+      -webkit-backdrop-filter: blur(46px) saturate(195%);
+      border: 1px solid var(--hair);
+      box-shadow: inset 0 1px 0 var(--rim), 0 30px 90px rgba(0, 0, 0, 0.65);
     }
 
     /* Giriş */
     #auth { height: 100dvh; display: grid; place-items: center; padding: 20px; }
-    .auth-card { width: min(400px, 100%); border-radius: 38px; padding: 36px 26px; text-align: center; }
-    .auth-card h1 { font-size: 32px; font-weight: 800; letter-spacing: -0.04em; margin-bottom: 6px; }
-    .auth-card p { font-size: 13.5px; color: var(--muted); margin-bottom: 24px; }
+    .auth-box { width: min(410px, 100%); border-radius: 40px; padding: 40px 28px; text-align: center; }
+    .auth-box h1 { font-family: "Syne", sans-serif; font-size: 36px; font-weight: 800; letter-spacing: -0.04em; margin-bottom: 6px; }
+    .auth-box p { color: var(--sub); font-size: 14px; margin-bottom: 26px; }
     .auth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .who-btn {
-      padding: 20px 14px; border-radius: 24px; border: 1px solid var(--rim);
-      background: rgba(255, 255, 255, 0.06); color: var(--ink);
-      font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.2s ease;
+    .who {
+      padding: 22px 14px; border-radius: 26px; border: 1px solid var(--rim);
+      background: rgba(255,255,255,0.06); color: var(--ink); font-size: 16px; font-weight: 700;
+      cursor: pointer; transition: 0.2s ease;
     }
-    .who-btn:hover { transform: translateY(-2px); background: rgba(10, 132, 255, 0.24); border-color: var(--accent); }
+    .who:hover { transform: translateY(-2px); background: rgba(10,132,255,0.24); border-color: var(--cyan); }
 
-    /* Shell */
-    #app { display: none; height: 100dvh; padding: 12px; }
-    .shell {
-      width: 100%; max-width: 1040px; height: 100%; margin: 0 auto;
-      border-radius: 36px; overflow: hidden; display: flex; flex-direction: column;
+    /* Uygulama */
+    #app { display: none; height: 100dvh; padding: 14px; }
+    .stage {
+      width: 100%; max-width: 1080px; height: 100%; margin: 0 auto;
+      border-radius: 38px; overflow: hidden; display: flex; flex-direction: column;
     }
-    @media (max-width: 760px) { #app { padding: 0; } .shell { border-radius: 0; } }
+    @media (max-width: 780px) { #app { padding: 0; } .stage { border-radius: 0; } }
 
-    header {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 12px 18px; background: var(--glass-hi); border-bottom: 1px solid var(--line);
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 13px 20px; background: var(--glass-2); border-bottom: 1px solid var(--hair);
     }
-    .peer { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .av {
-      width: 42px; height: 42px; border-radius: 999px; display: grid; place-items: center;
-      font-weight: 800; font-size: 14px; letter-spacing: -0.02em;
-      background: linear-gradient(150deg, rgba(10,132,255,0.6), rgba(168,85,247,0.35));
+    .identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .avatar {
+      width: 44px; height: 44px; border-radius: 999px; display: grid; place-items: center;
+      font-family: "Syne", sans-serif; font-weight: 800; font-size: 14px;
+      background: linear-gradient(145deg, rgba(56,189,248,0.55), rgba(129,140,248,0.45));
       border: 1px solid var(--rim);
     }
-    .pname { font-size: 15.5px; font-weight: 700; letter-spacing: -0.02em; }
-    .psub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .psub.ok { color: var(--mint); }
-    .psub.warn { color: var(--warn); }
+    .title { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+    .sub { font-size: 12px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sub.ok { color: var(--green); }
+    .sub.warn { color: var(--amber); }
 
-    .bar { display: flex; gap: 6px; flex-wrap: wrap; }
-    .pill {
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
       height: 34px; padding: 0 13px; border-radius: 999px;
-      border: 1px solid var(--line); background: rgba(255,255,255,0.08);
+      border: 1px solid var(--hair); background: rgba(255,255,255,0.08);
       color: var(--ink); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: 0.15s;
     }
-    .pill:hover { background: rgba(255,255,255,0.16); border-color: var(--rim); }
-    .pill.pri { background: var(--accent); color: #fff; border: 0; font-weight: 700; }
-    .pill.bad { color: var(--danger); border-color: rgba(255,69,58,0.4); }
-    .pill.rec { background: var(--danger); color: #fff; border: 0; }
+    .chip:hover { background: rgba(255,255,255,0.16); border-color: var(--rim); }
+    .chip.pri { background: var(--blue); color: #fff; border: 0; }
+    .chip.bad { color: var(--red); border-color: rgba(255,69,58,0.4); }
+    .chip.rec { background: var(--red); color: #fff; border: 0; }
 
-    .strip {
-      display: none; padding: 8px 18px; align-items: center; justify-content: space-between; gap: 10px;
-      background: rgba(255,255,255,0.04); border-bottom: 1px solid var(--line); font-size: 12.5px;
+    .drawer-bar {
+      display: none; padding: 8px 20px; align-items: center; justify-content: space-between; gap: 10px;
+      background: rgba(255,255,255,0.04); border-bottom: 1px solid var(--hair); font-size: 12.5px;
     }
-    .strip.open { display: flex; }
-    .strip input {
+    .drawer-bar.open { display: flex; }
+    .drawer-bar input {
       flex: 1; height: 34px; padding: 0 14px; border-radius: 999px;
-      border: 1px solid var(--line); background: rgba(0,0,0,0.32); color: var(--ink); outline: none;
+      border: 1px solid var(--hair); background: rgba(0,0,0,0.34); color: var(--ink); outline: none;
     }
 
-    #feed { flex: 1; overflow-y: auto; padding: 20px 18px; display: flex; flex-direction: column; gap: 10px; }
-    .msg {
-      position: relative; max-width: min(74%, 560px); padding: 10px 14px 8px;
-      border-radius: 24px 24px 24px 8px;
-      background: rgba(28, 38, 60, 0.72); border: 1px solid var(--line);
+    #stream { flex: 1; overflow-y: auto; padding: 22px 20px; display: flex; flex-direction: column; gap: 11px; }
+    .bubble {
+      position: relative; max-width: min(74%, 560px); padding: 11px 15px 9px;
+      border-radius: 26px 26px 26px 9px;
+      background: rgba(26, 36, 58, 0.76); border: 1px solid var(--hair);
       align-self: flex-start; word-break: break-word;
     }
-    .msg.me {
-      align-self: flex-end; border-radius: 24px 24px 8px 24px;
-      background: linear-gradient(155deg, rgba(10,132,255,0.88), rgba(0,104,232,0.72));
-      border-color: rgba(255,255,255,0.24);
+    .bubble.me {
+      align-self: flex-end; border-radius: 26px 26px 9px 26px;
+      background: linear-gradient(155deg, rgba(10,132,255,0.9), rgba(29,78,216,0.74));
+      border-color: rgba(255,255,255,0.25);
     }
-    .mwho { font-size: 10.5px; font-weight: 700; color: #7cc4ff; margin-bottom: 3px; }
-    .msg.me .mwho { display: none; }
+    .who-tag { font-size: 10.5px; font-weight: 700; color: var(--cyan); margin-bottom: 3px; }
+    .bubble.me .who-tag { display: none; }
     .quote {
-      font-size: 12px; color: rgba(246,249,255,0.82);
+      font-size: 12px; color: rgba(247,250,255,0.82);
       padding: 5px 10px; border-radius: 12px;
       background: rgba(0,0,0,0.25); border-left: 2.5px solid #fff; margin-bottom: 6px;
     }
-    .mtext { font-size: 14.5px; line-height: 1.48; white-space: pre-wrap; }
-    .mtext.del { font-style: italic; opacity: 0.72; }
+    .copy { font-size: 14.5px; line-height: 1.5; white-space: pre-wrap; }
+    .copy.del { font-style: italic; opacity: 0.72; }
 
-    .mmeta {
+    .meta {
       display: flex; justify-content: flex-end; align-items: center; gap: 5px;
-      margin-top: 5px; font-size: 10.5px; color: rgba(246,249,255,0.72);
+      margin-top: 6px; font-size: 10.5px; color: rgba(247,250,255,0.72);
     }
-    .ticks { display: inline-flex; align-items: center; font-weight: 800; letter-spacing: -0.25em; padding-right: 4px; }
-    .ticks.sent { color: rgba(246,249,255,0.65); }
-    .ticks.delivered { color: rgba(246,249,255,0.92); }
-    .ticks.read { color: var(--read); }
+    .ticks { font-weight: 800; letter-spacing: -0.25em; padding-right: 4px; }
+    .ticks.sent { color: rgba(247,250,255,0.65); }
+    .ticks.delivered { color: rgba(247,250,255,0.92); }
+    .ticks.read { color: var(--cyan); }
 
-    .hmenu {
+    .hover-bar {
       display: none; position: absolute; top: -15px; right: 10px; padding: 2px 7px; gap: 2px;
-      border-radius: 999px; background: var(--glass-hi); border: 1px solid var(--rim);
+      border-radius: 999px; background: var(--glass-2); border: 1px solid var(--rim);
       backdrop-filter: blur(22px);
     }
-    .msg:hover .hmenu { display: flex; }
-    .hbtn { background: none; border: 0; color: var(--ink); font-size: 11.5px; padding: 3px 6px; cursor: pointer; }
+    .bubble:hover .hover-bar { display: flex; }
+    .hover-bar button { background: none; border: 0; color: var(--ink); font-size: 11.5px; padding: 3px 6px; cursor: pointer; }
 
     .reacts { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
-    .rtag { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(0,0,0,0.3); border: 1px solid var(--line); }
+    .rpill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(0,0,0,0.32); border: 1px solid var(--hair); }
 
-    .msg img.media, .msg img.gif { max-width: 100%; max-height: 320px; border-radius: 16px; margin-top: 6px; display: block; object-fit: cover; }
-    .msg audio { width: 230px; max-width: 100%; height: 34px; margin-top: 6px; }
-    .yt { margin-top: 8px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #000; }
+    .media-thumb { max-width: 100%; max-height: 300px; border-radius: 18px; margin-top: 7px; display: block; object-fit: cover; cursor: pointer; }
+    .media-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: 7px; padding: 10px 13px; border-radius: 16px;
+      background: rgba(0,0,0,0.30); border: 1px solid var(--hair); font-size: 13px;
+    }
+    .media-card button {
+      height: 28px; padding: 0 11px; border-radius: 999px; border: 0;
+      background: rgba(255,255,255,0.16); color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .yt { margin-top: 8px; border-radius: 18px; overflow: hidden; border: 1px solid var(--hair); background: #000; }
     .yt iframe { width: 100%; aspect-ratio: 16/9; border: 0; display: block; }
-    .file-a { display: inline-flex; gap: 6px; margin-top: 6px; padding: 7px 12px; border-radius: 14px; text-decoration: none; color: var(--ink); font-size: 13px; background: rgba(0,0,0,0.28); border: 1px solid var(--line); }
 
-    footer {
-      display: flex; gap: 8px; padding: 12px 16px; align-items: center;
-      background: var(--glass-hi); border-top: 1px solid var(--line);
+    .composer {
+      display: flex; gap: 8px; padding: 12px 18px; align-items: center;
+      background: var(--glass-2); border-top: 1px solid var(--hair);
     }
-    #msgInput {
-      flex: 1; height: 42px; padding: 0 16px; border-radius: 999px;
-      border: 1px solid var(--line); background: rgba(0,0,0,0.32); color: var(--ink); outline: none; font-size: 14px;
+    #composerInput {
+      flex: 1; height: 43px; padding: 0 16px; border-radius: 999px;
+      border: 1px solid var(--hair); background: rgba(0,0,0,0.34); color: var(--ink); outline: none; font-size: 14px;
     }
-    #msgInput:focus { border-color: var(--accent); }
+    #composerInput:focus { border-color: var(--cyan); }
 
-    #gifSheet {
-      display: none; position: fixed; bottom: 82px; right: 20px;
-      width: min(500px, calc(100vw - 24px)); padding: 14px; border-radius: 30px;
+    /* Giphy */
+    #gifPanel {
+      display: none; position: fixed; bottom: 84px; right: 22px;
+      width: min(510px, calc(100vw - 24px)); padding: 14px; border-radius: 32px;
       flex-direction: column; gap: 10px; z-index: 50;
     }
-    #gifSheet.open { display: flex; }
-    .gif-row { display: flex; gap: 8px; }
-    .gif-row input { flex: 1; height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(0,0,0,0.32); color: var(--ink); outline: none; }
+    #gifPanel.open { display: flex; }
+    .gif-top { display: flex; gap: 8px; }
+    .gif-top input { flex: 1; height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--hair); background: rgba(0,0,0,0.34); color: var(--ink); outline: none; }
     .gif-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 310px; overflow-y: auto; }
-    .gif-tile { aspect-ratio: 1/1; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); cursor: pointer; background: #000; }
-    .gif-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gif-cell { aspect-ratio: 1/1; border-radius: 16px; overflow: hidden; border: 1px solid var(--hair); cursor: pointer; background: #000; }
+    .gif-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    .modal { display: none; position: fixed; inset: 0; place-items: center; padding: 18px; background: rgba(2,5,12,0.78); backdrop-filter: blur(18px); z-index: 70; }
-    .modal.open { display: grid; }
-    .dialog { width: min(580px, 100%); border-radius: 32px; padding: 22px; display: flex; flex-direction: column; gap: 14px; text-align: center; }
+    /* Modallar */
+    .overlay { display: none; position: fixed; inset: 0; place-items: center; padding: 18px; background: rgba(2,5,12,0.82); backdrop-filter: blur(20px); z-index: 70; }
+    .overlay.open { display: grid; }
+    .sheet { width: min(760px, 100%); max-height: 90dvh; overflow: auto; border-radius: 34px; padding: 22px; display: flex; flex-direction: column; gap: 14px; text-align: center; }
+    .viewer-box img, .viewer-box video { width: 100%; max-height: 62dvh; object-fit: contain; border-radius: 20px; background: #000; }
+    .viewer-box audio { width: 100%; margin-top: 12px; }
+    .viewer-box iframe { width: 100%; height: 62dvh; border: 0; border-radius: 20px; background: #fff; }
     .vgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    video { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 18px; background: #000; }
+    video.cam { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 18px; background: #000; }
     .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
   </style>
 </head>
 <body>
   <section id="auth">
-    <div class="auth-card lg">
-      <h1>Messages</h1>
-      <p>Fatih &amp; Fettah • iOS 27 Glass</p>
+    <div class="auth-box glass">
+      <h1>PULSE</h1>
+      <p>Fatih &amp; Fettah • Liquid Glass</p>
       <div class="auth-grid">
-        <button class="who-btn" data-who="Fatih">Fatih</button>
-        <button class="who-btn" data-who="Fettah">Fettah</button>
+        <button class="who" data-who="Fatih">Fatih</button>
+        <button class="who" data-who="Fettah">Fettah</button>
       </div>
     </div>
   </section>
 
   <section id="app">
-    <div class="shell lg">
-      <header>
-        <div class="peer">
-          <div class="av" id="peerAv">FT</div>
+    <div class="stage glass">
+      <header class="topbar">
+        <div class="identity">
+          <div class="avatar" id="peerAv">FT</div>
           <div>
-            <div class="pname" id="peerName">Fettah</div>
-            <div class="psub" id="statusLine">Bağlanıyor...</div>
+            <div class="title" id="peerName">Fettah</div>
+            <div class="sub" id="statusTxt">Bağlanıyor...</div>
           </div>
         </div>
-        <div class="controls bar">
-          <button class="pill" id="searchBtn">Ara</button>
-          <button class="pill" id="camBtn">Kamera</button>
-          <button class="pill" id="voiceBtn">Sesli</button>
-          <button class="pill" id="vidBtn">Görüntülü</button>
-          <button class="pill" id="notifBtn">Bildirim</button>
-          <button class="pill bad" id="wipeBtn">Temizle</button>
+        <div class="actions">
+          <button class="chip" id="searchBtn">Ara</button>
+          <button class="chip" id="camBtn">Kamera</button>
+          <button class="chip" id="voiceBtn">Sesli</button>
+          <button class="chip" id="vidBtn">Görüntülü</button>
+          <button class="chip" id="notifBtn">Bildirim</button>
+          <button class="chip bad" id="wipeBtn">Temizle</button>
         </div>
       </header>
 
-      <div class="strip" id="pinStrip"><span id="pinText"></span><button class="pill" id="unpinBtn">Kaldır</button></div>
-      <div class="strip" id="searchStrip"><input id="searchInput" placeholder="Mesajlarda ara..." /><span id="searchCount" style="font-size:12px;color:var(--muted);"></span></div>
-      <main id="feed"></main>
-      <div class="strip" id="replyStrip"><span id="replyText"></span><button class="pill" id="cancelReply">İptal</button></div>
+      <div class="drawer-bar" id="pinBar"><span id="pinTxt"></span><button class="chip" id="unpinBtn">Kaldır</button></div>
+      <div class="drawer-bar" id="searchBar"><input id="searchInput" placeholder="Mesajlarda ara..." /><span id="searchCount" style="font-size:12px;color:var(--sub);"></span></div>
+      <main id="stream"></main>
+      <div class="drawer-bar" id="replyBar"><span id="replyTxt"></span><button class="chip" id="cancelReply">İptal</button></div>
 
-      <footer>
+      <footer class="composer">
         <input type="file" id="fileInput" hidden />
-        <button class="pill" id="fileBtn">+</button>
-        <button class="pill" id="gifBtn">GIF</button>
-        <button class="pill" id="micBtn">Ses</button>
-        <input id="msgInput" placeholder="Mesaj, YouTube veya GIF linki..." autocomplete="off" />
-        <button class="pill pri" id="sendBtn">Gönder</button>
+        <button class="chip" id="fileBtn">+</button>
+        <button class="chip" id="gifBtn">GIF</button>
+        <button class="chip" id="micBtn">Ses</button>
+        <input id="composerInput" placeholder="Mesaj, YouTube veya GIF linki..." autocomplete="off" />
+        <button class="chip pri" id="sendBtn">Gönder</button>
       </footer>
     </div>
   </section>
 
-  <div id="gifSheet" class="lg">
-    <div class="gif-row">
+  <div id="gifPanel" class="glass">
+    <div class="gif-top">
       <input id="gifInput" placeholder="Giphy'de ara..." />
-      <button class="pill bad" id="gifClose">Kapat</button>
+      <button class="chip bad" id="gifClose">Kapat</button>
     </div>
     <div class="gif-grid" id="gifGrid"></div>
   </div>
 
-  <div class="modal" id="camModal"><div class="dialog lg"><div style="font-weight:700;">Kamera</div><video id="camVideo" autoplay playsinline muted></video><div class="row"><button class="pill pri" id="snapBtn">Gönder</button><button class="pill bad" id="camClose">Kapat</button></div></div></div>
-  <div class="modal" id="ringModal"><div class="dialog lg"><div id="ringTitle" style="font-size:19px;font-weight:800;">Gelen Arama</div><div id="ringSub" style="color:var(--muted);font-size:13.5px;">Cevapla veya reddet</div><div class="row"><button class="pill pri" id="acceptBtn">Aç</button><button class="pill bad" id="rejectBtn">Reddet</button></div></div></div>
-  <div class="modal" id="callModal"><div class="dialog lg"><div id="callTitle" style="font-weight:700;">Arama</div><div class="vgrid"><video id="localVid" autoplay playsinline muted></video><video id="remoteVid" autoplay playsinline></video></div><div class="row"><button class="pill" id="muteBtn">Mikrofon Kapat</button><button class="pill" id="shareBtn">Ekran Paylaş</button><button class="pill bad" id="hangupBtn">Kapat</button></div></div></div>
+  <!-- İndirmeden İzleme Modalı -->
+  <div class="overlay" id="viewerModal">
+    <div class="sheet glass">
+      <div id="viewerTitle" style="font-weight:700;font-size:16px;">Önizleme</div>
+      <div class="viewer-box" id="viewerBody"></div>
+      <div class="row">
+        <a class="chip" id="viewerDownload" download>İndir</a>
+        <button class="chip pri" id="viewerClose">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="camModal"><div class="sheet glass"><div style="font-weight:700;">Kamera</div><video class="cam" id="camVideo" autoplay playsinline muted></video><div class="row"><button class="chip pri" id="snapBtn">Gönder</button><button class="chip bad" id="camClose">Kapat</button></div></div></div>
+  <div class="overlay" id="ringModal"><div class="sheet glass"><div id="ringTitle" style="font-size:20px;font-weight:800;">Gelen Arama</div><div id="ringSub" style="color:var(--sub);font-size:13.5px;">Cevapla veya reddet</div><div class="row"><button class="chip pri" id="acceptBtn">Aç</button><button class="chip bad" id="rejectBtn">Reddet</button></div></div></div>
+  <div class="overlay" id="callModal"><div class="sheet glass"><div id="callTitle" style="font-weight:700;">Arama</div><div class="vgrid"><video class="cam" id="localVid" autoplay playsinline muted></video><video class="cam" id="remoteVid" autoplay playsinline></video></div><div class="row"><button class="chip" id="muteBtn">Mikrofon Kapat</button><button class="chip" id="shareBtn">Ekran Paylaş</button><button class="chip bad" id="hangupBtn">Kapat</button></div></div></div>
 
   <script>
     const SB_URL = "https://rhjsvgyfrzxwkilqsghj.supabase.co";
     const SB_KEY = "sb_publishable_mgXH_b7_EwI1JWlKjgzhvQ__yQnYJu8";
     const GIPHY_KEY = "51TlBLGoCO8avcYpV5xml3Z1iEiyfVOD";
     const BROKER = "wss://broker.hivemq.com:8884/mqtt";
-    const T_CHAT = "ff-ios27-pro/chat";
-    const T_TYPING = "ff-ios27-pro/typing";
-    const T_SYNC = "ff-ios27-pro/sync";
-    const CACHE_KEY = "ff_ios27_pro_cache";
-    const MAX_DB_FILE_CHARS = 650000;
+    const T_CHAT = "pulse-lg/chat";
+    const T_TYPING = "pulse-lg/typing";
+    const T_SYNC = "pulse-lg/sync";
+    const META_KEY = "pulse_lg_meta_v1";
+    const MAX_DB_FILE_CHARS = 500000;
 
     const $ = (id) => document.getElementById(id);
-    let me = null, mqttClient = null, peer = null, dbReady = false;
+    let me = null, mqttClient = null, peer = null, dbReady = false, idb = null;
     let activeCall = null, pendingCall = null, localStream = null, camStream = null, screenTrack = null;
     let recorder = null, audioChunks = [], replyRef = null, typingTimer = null, muted = false, ringTimer = null, audioCtx = null;
     const msgs = new Map();
 
-    // Tek dosyada PWA Manifest + Service Worker
+    // Kalıcı Dosya Deposu (IndexedDB — çık gir yapınca silinmez)
+    function openIDB() {
+      return new Promise((resolve) => {
+        if (!("indexedDB" in window)) return resolve(null);
+        const req = indexedDB.open("pulse_lg_db", 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains("files")) db.createObjectStore("files");
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      });
+    }
+    async function saveFileIDB(id, fileObj) {
+      if (!idb || !fileObj?.data) return;
+      try {
+        const tx = idb.transaction("files", "readwrite");
+        tx.objectStore("files").put(fileObj, id);
+      } catch {}
+    }
+    function getFileIDB(id) {
+      return new Promise((resolve) => {
+        if (!idb) return resolve(null);
+        try {
+          const tx = idb.transaction("files", "readonly");
+          const req = tx.objectStore("files").get(id);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        } catch { resolve(null); }
+      });
+    }
+
     function initPWA() {
       try {
-        const manifest = {
-          name: "F × F Messages",
-          short_name: "Messages",
-          start_url: ".",
-          display: "standalone",
-          background_color: "#050811",
-          theme_color: "#070b14"
-        };
-        const mUrl = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
-        const link = document.createElement("link"); link.rel = "manifest"; link.href = mUrl;
+        const manifest = { name: "PULSE", short_name: "PULSE", start_url: ".", display: "standalone", background_color: "#060913", theme_color: "#060913" };
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
         document.head.appendChild(link);
         if ("serviceWorker" in navigator) {
-          const swCode = `self.addEventListener("install",()=>self.skipWaiting());self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));`;
-          const swUrl = URL.createObjectURL(new Blob([swCode], { type: "text/javascript" }));
-          navigator.serviceWorker.register(swUrl).catch(() => {});
+          const sw = URL.createObjectURL(new Blob([`self.addEventListener("install",()=>self.skipWaiting());self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));`], { type: "text/javascript" }));
+          navigator.serviceWorker.register(sw).catch(() => {});
         }
       } catch {}
     }
 
     function notifyUser(title, body) {
-      if (!("Notification" in window) || Notification.permission !== "granted") return;
-      if (document.hasFocus()) return;
+      if (!("Notification" in window) || Notification.permission !== "granted" || document.hasFocus()) return;
       try { new Notification(title, { body }); } catch {}
     }
 
-    function status(t, cls = "") { const el = $("statusLine"); el.textContent = t; el.className = "psub " + cls; }
-    function saveCache() { try { localStorage.setItem(CACHE_KEY, JSON.stringify([...msgs.values()].slice(-200))); } catch {} }
-    function loadCache() { try { JSON.parse(localStorage.getItem(CACHE_KEY) || "[]").forEach((m) => msgs.set(m.id, m)); } catch {} }
+    function status(t, cls = "") { const el = $("statusTxt"); el.textContent = t; el.className = "sub " + cls; }
+    function saveMeta() {
+      try {
+        const slim = [...msgs.values()].slice(-200).map(({ file, ...rest }) => ({ ...rest, hasFile: Boolean(file?.data) }));
+        localStorage.setItem(META_KEY, JSON.stringify(slim));
+      } catch {}
+    }
+    async function loadMeta() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(META_KEY) || "[]");
+        for (const m of raw) {
+          const file = m.hasFile ? await getFileIDB(m.id) : null;
+          msgs.set(m.id, { ...m, file });
+        }
+      } catch {}
+    }
 
     async function dbFetchLight() {
       try {
@@ -306,17 +363,18 @@
         );
         if (!res.ok) return false;
         const rows = await res.json();
-        rows.reverse().forEach((r) => {
+        for (const r of rows.reverse()) {
           const prev = msgs.get(r.id);
+          const file = prev?.file || (await getFileIDB(r.id));
           msgs.set(r.id, {
             id: r.id, sender: r.sender, text: r.text || "",
-            replyTo: r.reply_to || null, file: prev?.file || null,
+            replyTo: r.reply_to || null, file,
             reactions: r.reactions || {}, editedAt: r.edited_at || null,
             deleted: Boolean(r.deleted), pinned: Boolean(r.pinned),
             receipt: prev?.receipt || "delivered", ts: Number(r.ts) || Date.now()
           });
-        });
-        dbReady = true; saveCache(); return true;
+        }
+        dbReady = true; saveMeta(); return true;
       } catch { return false; }
     }
 
@@ -350,7 +408,7 @@
     async function searchGiphy(q = "") {
       const term = q.trim();
       const grid = $("gifGrid");
-      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:14px;">Yükleniyor...</div>`;
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--sub);padding:14px;">Yükleniyor...</div>`;
       try {
         const url = term
           ? `https://api.giphy.com/v1/gifs/search?api_key=${GIPHY_KEY}&q=${encodeURIComponent(term)}&limit=24&rating=pg-13`
@@ -362,15 +420,34 @@
           const preview = g.images?.fixed_height_small?.url || g.images?.fixed_height?.url;
           const full = g.images?.downsized_medium?.url || g.images?.original?.url || preview;
           if (!full) return;
-          const tile = document.createElement("div"); tile.className = "gif-tile";
+          const cell = document.createElement("div"); cell.className = "gif-cell";
           const img = document.createElement("img"); img.src = preview || full; img.loading = "lazy"; img.alt = g.title || "gif";
-          tile.appendChild(img);
-          tile.onclick = () => { sendMsg({ text: full }); $("gifSheet").classList.remove("open"); };
-          grid.appendChild(tile);
+          cell.appendChild(img);
+          cell.onclick = () => { sendMsg({ text: full }); $("gifPanel").classList.remove("open"); };
+          grid.appendChild(cell);
         });
       } catch {
-        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--danger);padding:14px;font-size:12.5px;">Giphy isteği başarısız</div>`;
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--red);padding:14px;font-size:12.5px;">Giphy isteği başarısız</div>`;
       }
+    }
+
+    function openViewer(title, file) {
+      $("viewerTitle").textContent = title || file.name || "Önizleme";
+      const box = $("viewerBody"); box.replaceChildren();
+      const dl = $("viewerDownload"); dl.href = file.data; dl.download = file.name || "dosya";
+
+      if (file.type?.startsWith("image/")) {
+        const img = document.createElement("img"); img.src = file.data; box.appendChild(img);
+      } else if (file.type?.startsWith("video/")) {
+        const v = document.createElement("video"); v.src = file.data; v.controls = true; v.autoplay = true; box.appendChild(v);
+      } else if (file.type?.startsWith("audio/")) {
+        const a = document.createElement("audio"); a.src = file.data; a.controls = true; a.autoplay = true; box.appendChild(a);
+      } else if (file.type === "application/pdf") {
+        const f = document.createElement("iframe"); f.src = file.data; box.appendChild(f);
+      } else {
+        const p = document.createElement("div"); p.style.cssText = "padding:24px;color:var(--sub);"; p.textContent = "Bu dosya türü tarayıcıda önizlenemiyor; İndir butonunu kullanabilirsin."; box.appendChild(p);
+      }
+      $("viewerModal").classList.add("open");
     }
 
     function ytId(t) { const m = (t || "").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{11})/); return m ? m[1] : null; }
@@ -378,62 +455,74 @@
 
     function updatePin() {
       const p = [...msgs.values()].filter((m) => m.pinned && !m.deleted).pop();
-      if (!p) { $("pinStrip").classList.remove("open"); return; }
-      $("pinText").textContent = `📌 ${p.sender}: ${(p.text || p.file?.name || "Medya").slice(0, 80)}`;
-      $("pinStrip").classList.add("open");
+      if (!p) { $("pinBar").classList.remove("open"); return; }
+      $("pinTxt").textContent = `📌 ${p.sender}: ${(p.text || p.file?.name || "Medya").slice(0, 80)}`;
+      $("pinBar").classList.add("open");
     }
 
     function renderFeed(filter = "") {
       const q = filter.trim().toLowerCase();
-      const feed = $("feed"); feed.replaceChildren();
+      const stream = $("stream"); stream.replaceChildren();
       const list = [...msgs.values()].sort((a, b) => a.ts - b.ts);
       let hits = 0;
 
       for (const m of list) {
         if (q && !(m.text || "").toLowerCase().includes(q)) continue;
         hits++;
-        const card = document.createElement("article");
-        card.className = "msg" + (m.sender === me ? " me" : "");
+        const bubble = document.createElement("article");
+        bubble.className = "bubble" + (m.sender === me ? " me" : "");
 
-        const menu = document.createElement("div"); menu.className = "hmenu";
-        const add = (lbl, fn) => { const b = document.createElement("button"); b.className = "hbtn"; b.textContent = lbl; b.onclick = fn; menu.appendChild(b); };
-        add("↩", () => { replyRef = `${m.sender}: ${(m.text || m.file?.name || "Medya").slice(0, 60)}`; $("replyText").textContent = replyRef; $("replyStrip").classList.add("open"); $("msgInput").focus(); });
+        const menu = document.createElement("div"); menu.className = "hover-bar";
+        const add = (lbl, fn) => { const b = document.createElement("button"); b.textContent = lbl; b.onclick = fn; menu.appendChild(b); };
+        add("↩", () => { replyRef = `${m.sender}: ${(m.text || m.file?.name || "Medya").slice(0, 60)}`; $("replyTxt").textContent = replyRef; $("replyBar").classList.add("open"); $("composerInput").focus(); });
         ["👍", "😂", "❤️", "🔥"].forEach((emo) => add(emo, () => reactMsg(m.id, emo)));
         add("📌", () => pinMsg(m.id, !m.pinned));
         if (m.text && !m.deleted) add("Kopyala", () => navigator.clipboard?.writeText(m.text));
         if (m.sender === me && !m.deleted) { add("Düzenle", () => editMsg(m.id)); add("Sil", () => deleteMsg(m.id)); }
-        card.appendChild(menu);
+        bubble.appendChild(menu);
 
-        const who = document.createElement("div"); who.className = "mwho"; who.textContent = m.sender; card.appendChild(who);
-        if (m.replyTo) { const qb = document.createElement("div"); qb.className = "quote"; qb.textContent = m.replyTo; card.appendChild(qb); }
+        const who = document.createElement("div"); who.className = "who-tag"; who.textContent = m.sender; bubble.appendChild(who);
+        if (m.replyTo) { const qb = document.createElement("div"); qb.className = "quote"; qb.textContent = m.replyTo; bubble.appendChild(qb); }
 
         if (m.deleted) {
-          const d = document.createElement("div"); d.className = "mtext del"; d.textContent = "Bu mesaj silindi"; card.appendChild(d);
+          const d = document.createElement("div"); d.className = "copy del"; d.textContent = "Bu mesaj silindi"; bubble.appendChild(d);
         } else {
           if (m.text) {
-            if (isGif(m.text)) { const img = document.createElement("img"); img.className = "gif"; img.src = m.text.trim(); img.alt = "gif"; card.appendChild(img); }
-            else { const body = document.createElement("div"); body.className = "mtext"; body.textContent = m.text; card.appendChild(body); }
+            if (isGif(m.text)) {
+              const img = document.createElement("img"); img.className = "media-thumb"; img.src = m.text.trim(); img.alt = "gif";
+              img.onclick = () => openViewer("GIF", { name: "gif.gif", type: "image/gif", data: m.text.trim() });
+              bubble.appendChild(img);
+            } else {
+              const body = document.createElement("div"); body.className = "copy"; body.textContent = m.text; bubble.appendChild(body);
+            }
             const vid = ytId(m.text);
-            if (vid) { const wrap = document.createElement("div"); wrap.className = "yt"; const iframe = document.createElement("iframe"); iframe.src = `https://www.youtube.com/embed/${vid}`; iframe.loading = "lazy"; iframe.allowFullscreen = true; wrap.appendChild(iframe); card.appendChild(wrap); }
+            if (vid) { const wrap = document.createElement("div"); wrap.className = "yt"; const iframe = document.createElement("iframe"); iframe.src = `https://www.youtube.com/embed/${vid}`; iframe.loading = "lazy"; iframe.allowFullscreen = true; wrap.appendChild(iframe); bubble.appendChild(wrap); }
           }
           if (m.file?.data) {
-            if (m.file.type?.startsWith("image/")) { const img = document.createElement("img"); img.className = "media"; img.src = m.file.data; card.appendChild(img); }
-            else if (m.file.type?.startsWith("audio/")) { const aud = document.createElement("audio"); aud.controls = true; aud.src = m.file.data; card.appendChild(aud); }
-            else { const a = document.createElement("a"); a.className = "file-a"; a.href = m.file.data; a.download = m.file.name || "dosya"; a.textContent = `📄 ${m.file.name || "Dosya"}`; card.appendChild(a); }
+            if (m.file.type?.startsWith("image/")) {
+              const img = document.createElement("img"); img.className = "media-thumb"; img.src = m.file.data;
+              img.onclick = () => openViewer(m.file.name, m.file);
+              bubble.appendChild(img);
+            } else {
+              const card = document.createElement("div"); card.className = "media-card";
+              const name = document.createElement("span"); name.textContent = m.file.name || "Dosya";
+              const btn = document.createElement("button"); btn.textContent = "İzle / Aç";
+              btn.onclick = () => openViewer(m.file.name, m.file);
+              card.append(name, btn); bubble.appendChild(card);
+            }
           }
         }
 
         const rEntries = Object.entries(m.reactions || {}).filter(([, c]) => c > 0);
         if (rEntries.length) {
           const rb = document.createElement("div"); rb.className = "reacts";
-          rEntries.forEach(([emo, c]) => { const t = document.createElement("span"); t.className = "rtag"; t.textContent = `${emo} ${c}`; rb.appendChild(t); });
-          card.appendChild(rb);
+          rEntries.forEach(([emo, c]) => { const t = document.createElement("span"); t.className = "rpill"; t.textContent = `${emo} ${c}`; rb.appendChild(t); });
+          bubble.appendChild(rb);
         }
 
-        const meta = document.createElement("div"); meta.className = "mmeta";
+        const meta = document.createElement("div"); meta.className = "meta";
         const t = new Date(m.ts).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
         meta.textContent = m.editedAt ? `${t} • düzenlendi` : t;
-
         if (m.sender === me) {
           const state = m.receipt || "sent";
           const ticks = document.createElement("span");
@@ -441,12 +530,12 @@
           ticks.textContent = state === "sent" ? "✓" : "✓✓";
           meta.appendChild(ticks);
         }
-        card.appendChild(meta);
-        feed.appendChild(card);
+        bubble.appendChild(meta);
+        stream.appendChild(bubble);
       }
 
       $("searchCount").textContent = q ? `${hits} sonuç` : "";
-      feed.scrollTop = feed.scrollHeight;
+      stream.scrollTop = stream.scrollHeight;
       updatePin();
     }
 
@@ -457,20 +546,18 @@
         reactions: {}, editedAt: null, deleted: false, pinned: false,
         receipt: "sent", ts: Date.now()
       };
-      replyRef = null; $("replyStrip").classList.remove("open");
-      msgs.set(m.id, m); saveCache(); renderFeed($("searchInput").value);
+      replyRef = null; $("replyBar").classList.remove("open");
+      if (m.file?.data) await saveFileIDB(m.id, m.file);
+      msgs.set(m.id, m); saveMeta(); renderFeed($("searchInput").value);
       mqttClient?.publish(T_CHAT, JSON.stringify(m));
       const ok = await dbInsert(m);
-      if (ok) {
-        m.receipt = "delivered"; saveCache(); renderFeed($("searchInput").value);
-        status("Senkron • Supabase + MQTT", "ok");
-      }
+      if (ok) { m.receipt = "delivered"; saveMeta(); renderFeed($("searchInput").value); status("Senkron • Supabase + MQTT", "ok"); }
     }
 
-    async function reactMsg(id, emo) { const m = msgs.get(id); if (!m) return; m.reactions = m.reactions || {}; m.reactions[emo] = (m.reactions[emo] || 0) + 1; saveCache(); renderFeed($("searchInput").value); mqttClient?.publish(T_SYNC, JSON.stringify({ type: "react", id, reactions: m.reactions })); await dbPatch(id, { reactions: m.reactions }); }
-    async function editMsg(id) { const m = msgs.get(id); if (!m) return; const next = prompt("Düzenle:", m.text); if (next === null || !next.trim()) return; m.text = next.trim(); m.editedAt = Date.now(); saveCache(); renderFeed($("searchInput").value); mqttClient?.publish(T_SYNC, JSON.stringify({ type: "edit", id, text: m.text, editedAt: m.editedAt })); await dbPatch(id, { text: m.text, edited_at: m.editedAt }); }
-    async function deleteMsg(id) { const m = msgs.get(id); if (!m) return; m.deleted = true; saveCache(); renderFeed($("searchInput").value); mqttClient?.publish(T_SYNC, JSON.stringify({ type: "delete", id })); await dbPatch(id, { deleted: true }); }
-    async function pinMsg(id, pinned) { const m = msgs.get(id); if (!m) return; m.pinned = pinned; saveCache(); renderFeed($("searchInput").value); mqttClient?.publish(T_SYNC, JSON.stringify({ type: "pin", id, pinned })); await dbPatch(id, { pinned }); }
+    async function reactMsg(id, emo) { const m = msgs.get(id); if (!m) return; m.reactions = m.reactions || {}; m.reactions[emo] = (m.reactions[emo] || 0) + 1; saveMeta(); renderFeed($("searchInput").value); mqttClient?.publish(T_SYNC, JSON.stringify({ type: "react", id, reactions: m.reactions })); await dbPatch(id, { reactions: m.reactions }); }
+    async function editMsg(id) { const m = msgs.get(id); if (!m) return; const next = prompt("Düzenle:", m.text); if (next === null || !next.trim()) return; m.text = next.trim(); m.editedAt = Date.now(); saveMeta(); renderFeed($("searchInput").value); mqttClient?.publish(T_SYNC, JSON.stringify({ type: "edit", id, text: m.text, editedAt: m.editedAt })); await dbPatch(id, { text: m.text, edited_at: m.editedAt }); }
+    async function deleteMsg(id) { const m = msgs.get(id); if (!m) return; m.deleted = true; saveMeta(); renderFeed($("searchInput").value); mqttClient?.publish(T_SYNC, JSON.stringify({ type: "delete", id })); await dbPatch(id, { deleted: true }); }
+    async function pinMsg(id, pinned) { const m = msgs.get(id); if (!m) return; m.pinned = pinned; saveMeta(); renderFeed($("searchInput").value); mqttClient?.publish(T_SYNC, JSON.stringify({ type: "pin", id, pinned })); await dbPatch(id, { pinned }); }
 
     function ring(on) {
       clearInterval(ringTimer); ringTimer = null; if (!on) return;
@@ -478,7 +565,7 @@
     }
 
     function initPeer() {
-      peer = new Peer(me === "Fatih" ? "ff-ios27-fatih-991" : "ff-ios27-fettah-991");
+      peer = new Peer(me === "Fatih" ? "pulse-lg-fatih-991" : "pulse-lg-fettah-991");
       peer.on("call", (call) => {
         pendingCall = call;
         const other = me === "Fatih" ? "Fettah" : "Fatih";
@@ -493,7 +580,7 @@
     function hangup() { ring(false); const c = activeCall; activeCall = null; c?.close(); screenTrack?.stop(); screenTrack = null; localStream?.getTracks().forEach((t) => t.stop()); localStream = null; $("localVid").srcObject = null; $("remoteVid").srcObject = null; $("callModal").classList.remove("open"); }
 
     async function callPeer(video) {
-      const target = me === "Fatih" ? "ff-ios27-fettah-991" : "ff-ios27-fatih-991";
+      const target = me === "Fatih" ? "pulse-lg-fettah-991" : "pulse-lg-fatih-991";
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video });
       openCall(stream, video ? "Görüntülü Arama" : "Sesli Arama");
       const call = peer.call(target, stream, { metadata: { video } });
@@ -506,16 +593,17 @@
       me = who; const other = who === "Fatih" ? "Fettah" : "Fatih";
       $("auth").style.display = "none"; $("app").style.display = "flex";
       $("peerName").textContent = other; $("peerAv").textContent = other.slice(0, 2).toUpperCase();
-      initPWA(); loadCache(); renderFeed(); initPeer();
+      initPWA(); idb = await openIDB(); await loadMeta(); renderFeed(); initPeer();
       await dbFetchLight(); renderFeed();
 
       if (window.supabase) {
         const sb = window.supabase.createClient(SB_URL, SB_KEY);
-        sb.channel("ff-ios27-pro-rt").on("postgres_changes", { event: "*", schema: "public", table: "messages" }, (p) => {
+        sb.channel("pulse-lg-rt").on("postgres_changes", { event: "*", schema: "public", table: "messages" }, async (p) => {
           const r = p.new; if (!r?.id) return;
           const prev = msgs.get(r.id);
-          msgs.set(r.id, { id: r.id, sender: r.sender, text: r.text || "", replyTo: r.reply_to || null, file: prev?.file || null, reactions: r.reactions || {}, editedAt: r.edited_at || null, deleted: Boolean(r.deleted), pinned: Boolean(r.pinned), receipt: prev?.receipt || "read", ts: Number(r.ts) || Date.now() });
-          saveCache(); renderFeed($("searchInput").value);
+          const file = prev?.file || (await getFileIDB(r.id));
+          msgs.set(r.id, { id: r.id, sender: r.sender, text: r.text || "", replyTo: r.reply_to || null, file, reactions: r.reactions || {}, editedAt: r.edited_at || null, deleted: Boolean(r.deleted), pinned: Boolean(r.pinned), receipt: prev?.receipt || "read", ts: Number(r.ts) || Date.now() });
+          saveMeta(); renderFeed($("searchInput").value);
         }).subscribe();
       }
 
@@ -523,18 +611,18 @@
       mqttClient.on("connect", () => {
         status(dbReady ? "Senkron • Supabase + MQTT" : "Yerel + MQTT", dbReady ? "ok" : "warn");
         mqttClient.subscribe([T_CHAT, T_TYPING, T_SYNC]);
-        // Kendi mesajlarımın okundu tikini tetikle
         const mineIds = [...msgs.values()].filter((m) => m.sender !== me).map((m) => m.id);
         if (mineIds.length) mqttClient.publish(T_SYNC, JSON.stringify({ type: "read", by: me, ids: mineIds.slice(-30) }));
       });
 
-      mqttClient.on("message", (topic, raw) => {
+      mqttClient.on("message", async (topic, raw) => {
         try {
           const d = JSON.parse(raw.toString());
           if (topic === T_CHAT && d?.id) {
+            if (d.file?.data) await saveFileIDB(d.id, d.file);
             const isIncoming = d.sender !== me;
             msgs.set(d.id, { ...d, receipt: isIncoming ? "read" : (msgs.get(d.id)?.receipt || "delivered") });
-            saveCache(); renderFeed($("searchInput").value);
+            saveMeta(); renderFeed($("searchInput").value);
             if (isIncoming) {
               mqttClient?.publish(T_SYNC, JSON.stringify({ type: "read", by: me, ids: [d.id] }));
               notifyUser(d.sender, d.text || d.file?.name || "Yeni mesaj");
@@ -545,34 +633,35 @@
           } else if (topic === T_SYNC) {
             if (d.type === "read" && d.by !== me && Array.isArray(d.ids)) {
               d.ids.forEach((id) => { const m = msgs.get(id); if (m && m.sender === me) m.receipt = "read"; });
-              saveCache(); renderFeed($("searchInput").value); return;
+              saveMeta(); renderFeed($("searchInput").value); return;
             }
             const m = msgs.get(d.id); if (!m) return;
             if (d.type === "react") m.reactions = d.reactions;
             if (d.type === "edit") { m.text = d.text; m.editedAt = d.editedAt; }
             if (d.type === "delete") m.deleted = true;
             if (d.type === "pin") m.pinned = d.pinned;
-            saveCache(); renderFeed($("searchInput").value);
+            saveMeta(); renderFeed($("searchInput").value);
           }
         } catch {}
       });
     }
 
-    document.querySelectorAll(".who-btn").forEach((b) => b.onclick = () => boot(b.dataset.who));
+    document.querySelectorAll(".who").forEach((b) => b.onclick = () => boot(b.dataset.who));
     $("notifBtn").onclick = async () => {
       if (!("Notification" in window)) return;
       const p = await Notification.requestPermission();
       $("notifBtn").textContent = p === "granted" ? "Bildirim Açık" : "Bildirim";
     };
-    $("sendBtn").onclick = () => { const t = $("msgInput").value.trim(); if (!t) return; $("msgInput").value = ""; sendMsg({ text: t }); };
-    $("msgInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("sendBtn").click(); else mqttClient?.publish(T_TYPING, JSON.stringify({ sender: me })); });
-    $("cancelReply").onclick = () => { replyRef = null; $("replyStrip").classList.remove("open"); };
+    $("viewerClose").onclick = () => { $("viewerBody").replaceChildren(); $("viewerModal").classList.remove("open"); };
+    $("sendBtn").onclick = () => { const t = $("composerInput").value.trim(); if (!t) return; $("composerInput").value = ""; sendMsg({ text: t }); };
+    $("composerInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("sendBtn").click(); else mqttClient?.publish(T_TYPING, JSON.stringify({ sender: me })); });
+    $("cancelReply").onclick = () => { replyRef = null; $("replyBar").classList.remove("open"); };
     $("unpinBtn").onclick = () => { const p = [...msgs.values()].filter((m) => m.pinned).pop(); if (p) pinMsg(p.id, false); };
-    $("searchBtn").onclick = () => { $("searchStrip").classList.toggle("open"); $("searchInput").focus(); };
+    $("searchBtn").onclick = () => { $("searchBar").classList.toggle("open"); $("searchInput").focus(); };
     $("searchInput").oninput = (e) => renderFeed(e.target.value);
 
-    $("gifBtn").onclick = () => { $("gifSheet").classList.toggle("open"); if ($("gifSheet").classList.contains("open")) searchGiphy($("gifInput").value); };
-    $("gifClose").onclick = () => $("gifSheet").classList.remove("open");
+    $("gifBtn").onclick = () => { $("gifPanel").classList.toggle("open"); if ($("gifPanel").classList.contains("open")) searchGiphy($("gifInput").value); };
+    $("gifClose").onclick = () => $("gifPanel").classList.remove("open");
     let gifDeb = null;
     $("gifInput").oninput = (e) => { clearTimeout(gifDeb); gifDeb = setTimeout(() => searchGiphy(e.target.value), 280); };
 
@@ -598,7 +687,7 @@
     $("muteBtn").onclick = () => { if (!localStream) return; muted = !muted; localStream.getAudioTracks().forEach((t) => (t.enabled = !muted)); $("muteBtn").textContent = muted ? "Mikrofon Aç" : "Mikrofon Kapat"; };
     $("shareBtn").onclick = async () => { if (!activeCall?.peerConnection) return; const sender = activeCall.peerConnection.getSenders().find((s) => s.track?.kind === "video"); if (!sender) return; if (screenTrack) { const camS = await navigator.mediaDevices.getUserMedia({ video: true }); const t = camS.getVideoTracks()[0]; await sender.replaceTrack(t); screenTrack.stop(); screenTrack = null; $("localVid").srcObject = camS; $("shareBtn").textContent = "Ekran Paylaş"; return; } const disp = await navigator.mediaDevices.getDisplayMedia({ video: true }); screenTrack = disp.getVideoTracks()[0]; await sender.replaceTrack(screenTrack); $("localVid").srcObject = disp; $("shareBtn").textContent = "Kameraya Dön"; screenTrack.onended = () => $("shareBtn").click(); };
     $("hangupBtn").onclick = hangup;
-    $("wipeBtn").onclick = () => { localStorage.removeItem(CACHE_KEY); msgs.clear(); renderFeed(); };
+    $("wipeBtn").onclick = () => { localStorage.removeItem(META_KEY); msgs.clear(); renderFeed(); };
   </script>
 </body>
 </html>
