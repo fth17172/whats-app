@@ -1,23 +1,31 @@
-const CACHE = "aether-v1";
+const CACHE = "aether-lg-v2";
 
-self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/", "/app.js", "/manifest.webmanifest"])).catch(() => {}));
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE).then((c) => c.addAll(["/", "/app.js", "/manifest.webmanifest"]).catch(() => {}))
+  );
   self.skipWaiting();
 });
 
-self.addEventListener("activate", (e) => {
-  e.waitUntil(self.clients.claim());
+self.addEventListener("activate", (event) => {
+  event.waitUntil(self.clients.claim());
 });
 
 self.addEventListener("push", (event) => {
-  let data = { title: "AETHER", body: "Yeni mesaj", room: "" };
-  try { if (event.data) data = { ...data, ...event.data.json() }; } catch {}
+  let payload = { title: "AETHER", body: "Yeni mesaj", room: "", kind: "message" };
+  try {
+    if (event.data) payload = { ...payload, ...event.data.json() };
+  } catch {}
+
+  const title = payload.kind === "call" ? `📞 ${payload.title}` : payload.title;
   event.waitUntil(
-    self.registration.showNotification(data.title, {
-      body: data.body,
-      tag: data.room || "aether-msg",
+    self.registration.showNotification(title, {
+      body: payload.body,
+      tag: payload.room || "aether-notify",
       renotify: true,
-      data: { room: data.room || "" }
+      requireInteraction: payload.kind === "call",
+      vibrate: payload.kind === "call" ? [300, 150, 300, 150, 400] : [140, 60, 140],
+      data: { room: payload.room || "", kind: payload.kind || "message" }
     })
   );
 });

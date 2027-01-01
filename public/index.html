@@ -3,180 +3,419 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#050814" />
+  <meta name="theme-color" content="#040711" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <title>AETHER — Liquid Glass</title>
+  <title>AETHER — iOS 27 Liquid Glass</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #050814; --glass: rgba(15, 22, 42, 0.52); --glass-2: rgba(25, 37, 68, 0.72);
-      --rim: rgba(255, 255, 255, 0.30); --hair: rgba(255, 255, 255, 0.12);
-      --ink: #f7faff; --sub: #99a9c6; --blue: #0a84ff; --cyan: #38bdf8;
-      --green: #32d74b; --amber: #ffd60a; --red: #ff453a; --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --bg: #040711;
+      --glass: rgba(14, 21, 41, 0.56);
+      --glass-hi: rgba(24, 36, 68, 0.76);
+      --rim: rgba(255, 255, 255, 0.30);
+      --hair: rgba(255, 255, 255, 0.12);
+      --ink: #f7faff;
+      --sub: #95a7c7;
+      --blue: #0a84ff;
+      --cyan: #38bdf8;
+      --violet: #a855f7;
+      --mint: #32d74b;
+      --amber: #ffd60a;
+      --rose: #ff453a;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body { height: 100%; overflow: hidden; }
-    body { font-family: "Instrument Sans", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
-    .aurora { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-    .orb { position: absolute; border-radius: 999px; filter: blur(95px); opacity: 0.55; animation: drift 16s ease-in-out infinite alternate; }
-    .orb.a { width: 520px; height: 520px; top: -140px; left: -100px; background: rgba(10,132,255,0.45); }
-    .orb.b { width: 460px; height: 460px; top: 18%; right: -120px; background: rgba(168,85,247,0.36); animation-delay: -5s; }
-    .orb.c { width: 540px; height: 540px; bottom: -220px; left: 28%; background: rgba(56,189,248,0.28); animation-delay: -10s; }
-    @keyframes drift { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(42px,-34px) scale(1.12); } }
-    @keyframes popIn { 0% { opacity: 0; transform: scale(0.95); } 100% { opacity: 1; transform: scale(1); } }
-    @keyframes msgIn { 0% { opacity: 0; transform: translateY(10px) scale(0.97); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
-    .glass { position: relative; z-index: 1; background: var(--glass); backdrop-filter: blur(52px) saturate(210%); -webkit-backdrop-filter: blur(52px) saturate(210%); border: 1px solid var(--hair); box-shadow: inset 0 1px 0 var(--rim), 0 34px 100px rgba(0,0,0,0.68); }
+    body {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
 
+    /* Liquid Glass Aurora */
+    .aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .blob {
+      position: absolute; border-radius: 999px; filter: blur(105px); opacity: 0.6;
+      animation: orbit 18s ease-in-out infinite alternate;
+    }
+    .blob.one { width: 580px; height: 580px; top: -180px; left: -120px; background: radial-gradient(circle, #0a84ff, transparent 70%); }
+    .blob.two { width: 520px; height: 520px; top: 14%; right: -160px; background: radial-gradient(circle, #a855f7, transparent 70%); animation-delay: -6s; }
+    .blob.three { width: 620px; height: 620px; bottom: -260px; left: 22%; background: radial-gradient(circle, #38bdf8, transparent 70%); animation-delay: -11s; }
+    @keyframes orbit {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(48px, -36px) scale(1.14); }
+    }
+    @keyframes rise {
+      0% { opacity: 0; transform: translateY(14px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45); }
+      50% { box-shadow: 0 0 0 18px rgba(56, 189, 248, 0); }
+    }
+
+    .glass {
+      position: relative; z-index: 1;
+      background: var(--glass);
+      backdrop-filter: blur(56px) saturate(215%);
+      -webkit-backdrop-filter: blur(56px) saturate(215%);
+      border: 1px solid var(--hair);
+      box-shadow:
+        inset 0 1px 0 var(--rim),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+        0 34px 110px rgba(0, 0, 0, 0.72);
+    }
+
+    /* Giriş */
     #auth { position: relative; z-index: 2; height: 100dvh; display: grid; place-items: center; padding: 20px; }
-    .auth-box { width: min(440px, 100%); border-radius: 42px; padding: 36px 26px; text-align: center; animation: popIn 0.5s var(--spring) both; }
-    .auth-box h1 { font-family: "Syne", sans-serif; font-size: 36px; font-weight: 800; margin-bottom: 6px; }
-    .auth-box p { color: var(--sub); font-size: 13.5px; margin-bottom: 22px; }
-    .auth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
-    .who { padding: 18px 14px; border-radius: 26px; border: 1px solid var(--rim); background: rgba(255,255,255,0.08); color: var(--ink); font-size: 15.5px; font-weight: 700; cursor: pointer; transition: 0.25s var(--spring); }
-    .who:hover { transform: translateY(-2px); background: rgba(10,132,255,0.28); border-color: var(--cyan); }
+    .auth-card {
+      width: min(460px, 100%); border-radius: 44px; padding: 38px 28px; text-align: center;
+      animation: rise 0.55s var(--spring) both;
+    }
+    .auth-brand {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+      background: rgba(255,255,255,0.08); border: 1px solid var(--rim);
+      font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cyan);
+      margin-bottom: 14px;
+    }
+    .auth-card h1 { font-family: "Space Grotesk", sans-serif; font-size: 38px; font-weight: 700; letter-spacing: -0.04em; margin-bottom: 6px; }
+    .auth-card p { color: var(--sub); font-size: 14px; margin-bottom: 24px; }
+    .who-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .who-btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 18px 14px; border-radius: 26px; border: 1px solid var(--rim);
+      background: linear-gradient(160deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03));
+      color: var(--ink); font-size: 16px; font-weight: 700; cursor: pointer;
+      transition: transform 0.26s var(--spring), border-color 0.22s, background 0.22s;
+    }
+    .who-btn:hover { transform: translateY(-3px) scale(1.015); border-color: var(--cyan); background: rgba(10,132,255,0.28); }
+    .who-btn:active { transform: scale(0.96); }
 
+    /* Shell */
     #app { position: relative; z-index: 2; display: none; height: 100dvh; padding: 14px; }
-    .layout { display: grid; grid-template-columns: 250px 1fr; gap: 12px; width: 100%; max-width: 1220px; height: 100%; margin: 0 auto; }
-    @media (max-width: 820px) { #app { padding: 0; } .layout { grid-template-columns: 1fr; gap: 0; } .sidebar { display: none; } }
+    .shell {
+      display: grid; grid-template-columns: 272px 1fr; gap: 14px;
+      width: 100%; max-width: 1280px; height: 100%; margin: 0 auto;
+      animation: rise 0.45s var(--spring) both;
+    }
+    .sidebar { border-radius: 40px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .me-card {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 16px; border-radius: 24px;
+      background: linear-gradient(155deg, rgba(56,189,248,0.18), rgba(168,85,247,0.14));
+      border: 1px solid var(--rim);
+    }
+    .me-card strong { font-size: 15px; }
+    .contact-list { display: flex; flex-direction: column; gap: 7px; }
+    .contact-btn {
+      display: flex; align-items: center; gap: 12px; width: 100%;
+      padding: 12px 14px; border-radius: 22px; border: 1px solid transparent;
+      background: rgba(255,255,255,0.04); color: var(--ink); font-size: 14.5px; font-weight: 600;
+      cursor: pointer; transition: 0.22s var(--spring); text-align: left;
+    }
+    .contact-btn:hover { background: rgba(255,255,255,0.09); transform: translateX(2px); }
+    .contact-btn.active { background: linear-gradient(145deg, rgba(10,132,255,0.34), rgba(56,189,248,0.16)); border-color: var(--cyan); }
+    .c-av {
+      width: 36px; height: 36px; border-radius: 999px; display: grid; place-items: center;
+      font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 13px;
+      background: rgba(255,255,255,0.12); border: 1px solid var(--rim);
+    }
 
-    .sidebar { border-radius: 38px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
-    .me-badge { padding: 12px 14px; border-radius: 22px; background: rgba(255,255,255,0.07); border: 1px solid var(--rim); font-weight: 700; }
-    .contact { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 20px; border: 1px solid transparent; background: rgba(255,255,255,0.04); color: var(--ink); font-weight: 600; cursor: pointer; transition: 0.2s var(--spring); }
-    .contact.active { background: rgba(10,132,255,0.28); border-color: var(--cyan); }
+    .stage { border-radius: 40px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 18px; background: var(--glass-hi); border-bottom: 1px solid var(--hair);
+    }
+    .peer-box { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .avatar {
+      width: 44px; height: 44px; border-radius: 999px; display: grid; place-items: center;
+      font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 15px;
+      background: linear-gradient(145deg, rgba(56,189,248,0.65), rgba(168,85,247,0.55));
+      border: 1px solid var(--rim);
+    }
+    .peer-title { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+    .peer-sub { font-size: 12px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .peer-sub.ok { color: var(--mint); }
+    .peer-sub.warn { color: var(--amber); }
 
-    .stage { border-radius: 38px; overflow: hidden; display: flex; flex-direction: column; }
-    @media (max-width: 820px) { .stage { border-radius: 0; } }
-    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px; background: var(--glass-2); border-bottom: 1px solid var(--hair); }
-    .identity { display: flex; align-items: center; gap: 11px; min-width: 0; }
-    .avatar { width: 42px; height: 42px; border-radius: 999px; display: grid; place-items: center; font-family: "Syne", sans-serif; font-weight: 800; background: linear-gradient(145deg, rgba(56,189,248,0.6), rgba(168,85,247,0.5)); border: 1px solid var(--rim); }
-    .title { font-size: 15.5px; font-weight: 700; }
-    .sub { font-size: 12px; color: var(--sub); }
-    .sub.ok { color: var(--green); } .sub.warn { color: var(--amber); }
-    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .chip { height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--hair); background: rgba(255,255,255,0.08); color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.2s var(--spring); }
-    .chip:hover { background: rgba(255,255,255,0.18); }
-    .chip.pri { background: linear-gradient(145deg, #2997ff, #0a84ff); color: #fff; border: 0; }
-    .chip.bad { color: var(--red); border-color: rgba(255,69,58,0.42); }
-    .chip.rec { background: var(--red); color: #fff; border: 0; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      height: 35px; padding: 0 13px; border-radius: 999px;
+      border: 1px solid var(--hair); background: rgba(255,255,255,0.08);
+      color: var(--ink); font-size: 12.5px; font-weight: 600; cursor: pointer;
+      transition: transform 0.2s var(--spring), background 0.2s, border-color 0.2s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
+    }
+    .pill:hover { transform: translateY(-1px); background: rgba(255,255,255,0.18); border-color: var(--rim); }
+    .pill:active { transform: scale(0.95); }
+    .pill.pri { background: linear-gradient(145deg, #2997ff, #0a84ff); color: #fff; border: 0; }
+    .pill.bad { color: var(--rose); border-color: rgba(255,69,58,0.42); }
+    .pill.rec { background: var(--rose); color: #fff; border: 0; }
+    .mobile-only { display: none; }
 
-    .drawer-bar { display: none; padding: 8px 18px; align-items: center; justify-content: space-between; gap: 10px; background: rgba(255,255,255,0.04); border-bottom: 1px solid var(--hair); font-size: 12.5px; }
-    .drawer-bar.open { display: flex; }
-    .drawer-bar input { flex: 1; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--hair); background: rgba(0,0,0,0.34); color: var(--ink); outline: none; }
+    .strip {
+      display: none; padding: 8px 18px; align-items: center; justify-content: space-between; gap: 10px;
+      background: rgba(255,255,255,0.04); border-bottom: 1px solid var(--hair); font-size: 12.5px;
+    }
+    .strip.open { display: flex; animation: rise 0.24s var(--spring) both; }
+    .strip input {
+      flex: 1; height: 34px; padding: 0 14px; border-radius: 999px;
+      border: 1px solid var(--hair); background: rgba(0,0,0,0.36); color: var(--ink); outline: none;
+    }
 
-    #stream { flex: 1; overflow-y: auto; padding: 20px 18px; display: flex; flex-direction: column; gap: 10px; }
-    .bubble { position: relative; max-width: min(74%, 560px); padding: 11px 15px 9px; border-radius: 26px 26px 26px 9px; background: rgba(30, 42, 70, 0.78); border: 1px solid var(--hair); align-self: flex-start; word-break: break-word; animation: msgIn 0.34s var(--spring) both; }
-    .bubble.me { align-self: flex-end; border-radius: 26px 26px 9px 26px; background: linear-gradient(155deg, rgba(41,151,255,0.92), rgba(10,132,255,0.78)); border-color: rgba(255,255,255,0.28); }
+    #stream { flex: 1; overflow-y: auto; padding: 22px 20px; display: flex; flex-direction: column; gap: 11px; scroll-behavior: smooth; }
+    .bubble {
+      position: relative; max-width: min(74%, 560px); padding: 11px 15px 9px;
+      border-radius: 26px 26px 26px 9px;
+      background: linear-gradient(160deg, rgba(36, 52, 86, 0.80), rgba(18, 28, 48, 0.76));
+      border: 1px solid var(--hair);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 14px 34px rgba(0,0,0,0.3);
+      align-self: flex-start; word-break: break-word; animation: rise 0.34s var(--spring) both;
+    }
+    .bubble.me {
+      align-self: flex-end; border-radius: 26px 26px 9px 26px;
+      background: linear-gradient(155deg, rgba(41,151,255,0.92), rgba(10,132,255,0.78));
+      border-color: rgba(255,255,255,0.28);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.36), 0 16px 40px rgba(10,132,255,0.3);
+    }
     .who-tag { font-size: 10.5px; font-weight: 700; color: var(--cyan); margin-bottom: 3px; }
     .bubble.me .who-tag { display: none; }
-    .quote { font-size: 12px; padding: 5px 10px; border-radius: 12px; background: rgba(0,0,0,0.25); border-left: 2.5px solid #fff; margin-bottom: 6px; }
-    .copy { font-size: 14.5px; line-height: 1.48; white-space: pre-wrap; }
+    .quote { font-size: 12px; padding: 5px 10px; border-radius: 12px; background: rgba(0,0,0,0.26); border-left: 2.5px solid #fff; margin-bottom: 6px; }
+    .copy { font-size: 14.5px; line-height: 1.5; white-space: pre-wrap; }
     .copy.del { font-style: italic; opacity: 0.72; }
-    .meta { display: flex; justify-content: flex-end; align-items: center; gap: 5px; margin-top: 6px; font-size: 10.5px; color: rgba(247,250,255,0.74); }
+    .meta { display: flex; justify-content: flex-end; align-items: center; gap: 5px; margin-top: 6px; font-size: 10.5px; color: rgba(247,250,255,0.76); }
     .ticks { font-weight: 800; letter-spacing: -0.25em; padding-right: 4px; }
-    .ticks.sent { color: rgba(247,250,255,0.65); } .ticks.delivered { color: #fff; } .ticks.read { color: #7dd3fc; }
-    .hover-bar { display: none; position: absolute; top: -15px; right: 10px; padding: 2px 7px; gap: 2px; border-radius: 999px; background: var(--glass-2); border: 1px solid var(--rim); }
+    .ticks.sent { color: rgba(247,250,255,0.65); }
+    .ticks.delivered { color: #fff; }
+    .ticks.read { color: #7dd3fc; }
+
+    .hover-bar {
+      display: none; position: absolute; top: -15px; right: 10px; padding: 2px 7px; gap: 2px;
+      border-radius: 999px; background: var(--glass-hi); border: 1px solid var(--rim);
+      backdrop-filter: blur(22px);
+    }
     .bubble:hover .hover-bar { display: flex; }
     .hover-bar button { background: none; border: 0; color: var(--ink); font-size: 11.5px; padding: 3px 6px; cursor: pointer; }
     .reacts { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
     .rpill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(0,0,0,0.32); border: 1px solid var(--hair); }
-    .media-thumb { max-width: 100%; max-height: 300px; border-radius: 18px; margin-top: 7px; display: block; object-fit: cover; cursor: pointer; }
-    .media-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 7px; padding: 10px 13px; border-radius: 16px; background: rgba(0,0,0,0.30); border: 1px solid var(--hair); font-size: 13px; }
-    .media-card button { height: 28px; padding: 0 11px; border-radius: 999px; border: 0; background: rgba(255,255,255,0.18); color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer; }
+
+    .media-thumb { max-width: 100%; max-height: 310px; border-radius: 18px; margin-top: 7px; display: block; object-fit: cover; cursor: pointer; transition: transform 0.25s var(--spring); }
+    .media-thumb:hover { transform: scale(1.015); }
+    .media-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: 7px; padding: 10px 13px; border-radius: 16px;
+      background: rgba(0,0,0,0.32); border: 1px solid var(--hair); font-size: 13px;
+    }
+    .media-card button { height: 28px; padding: 0 11px; border-radius: 999px; border: 0; background: rgba(255,255,255,0.2); color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer; }
     .yt { margin-top: 8px; border-radius: 18px; overflow: hidden; border: 1px solid var(--hair); background: #000; }
     .yt iframe { width: 100%; aspect-ratio: 16/9; border: 0; display: block; }
 
-    .composer { display: flex; gap: 8px; padding: 12px 16px; align-items: center; background: var(--glass-2); border-top: 1px solid var(--hair); }
-    #composerInput { flex: 1; height: 43px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--hair); background: rgba(0,0,0,0.34); color: var(--ink); outline: none; font-size: 14px; }
+    .composer {
+      display: flex; gap: 8px; padding: 12px 18px; align-items: center;
+      background: var(--glass-hi); border-top: 1px solid var(--hair);
+    }
+    #composerInput {
+      flex: 1; height: 44px; padding: 0 17px; border-radius: 999px;
+      border: 1px solid var(--hair); background: rgba(0,0,0,0.36); color: var(--ink); outline: none; font-size: 14.5px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    #composerInput:focus { border-color: var(--cyan); box-shadow: 0 0 0 4px rgba(56,189,248,0.16); }
 
-    #gifPanel { display: none; position: fixed; bottom: 84px; right: 22px; width: min(510px, calc(100vw - 24px)); padding: 14px; border-radius: 32px; flex-direction: column; gap: 10px; z-index: 50; }
-    #gifPanel.open { display: flex; }
+    /* Toast (Açıkken bile anında bildirim) */
+    #toastStack {
+      position: fixed; top: 20px; right: 20px; z-index: 95;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    .toast {
+      width: min(340px, calc(100vw - 32px)); padding: 12px 16px; border-radius: 24px;
+      background: var(--glass-hi); backdrop-filter: blur(36px); border: 1px solid var(--rim);
+      box-shadow: 0 18px 50px rgba(0,0,0,0.55); animation: rise 0.3s var(--spring) both;
+    }
+    .toast strong { display: block; font-size: 13px; color: var(--cyan); margin-bottom: 2px; }
+    .toast span { font-size: 13px; color: var(--ink); }
+
+    /* Giphy */
+    #gifPanel {
+      display: none; position: fixed; bottom: 86px; right: 24px;
+      width: min(520px, calc(100vw - 24px)); padding: 14px; border-radius: 34px;
+      flex-direction: column; gap: 10px; z-index: 60;
+    }
+    #gifPanel.open { display: flex; animation: rise 0.28s var(--spring) both; }
     .gif-top { display: flex; gap: 8px; }
-    .gif-top input { flex: 1; height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--hair); background: rgba(0,0,0,0.34); color: var(--ink); outline: none; }
+    .gif-top input { flex: 1; height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--hair); background: rgba(0,0,0,0.36); color: var(--ink); outline: none; }
     .gif-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 310px; overflow-y: auto; }
     .gif-cell { aspect-ratio: 1/1; border-radius: 16px; overflow: hidden; border: 1px solid var(--hair); cursor: pointer; background: #000; }
     .gif-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    .overlay { display: none; position: fixed; inset: 0; place-items: center; padding: 18px; background: rgba(2,5,12,0.82); backdrop-filter: blur(22px); z-index: 70; }
+    /* Modals & Fullscreen Call Stage */
+    .overlay { display: none; position: fixed; inset: 0; place-items: center; padding: 18px; background: rgba(2,5,13,0.84); backdrop-filter: blur(26px); z-index: 80; }
     .overlay.open { display: grid; }
-    .sheet { width: min(760px, 100%); max-height: 90dvh; overflow: auto; border-radius: 34px; padding: 22px; display: flex; flex-direction: column; gap: 14px; text-align: center; }
+    .sheet { width: min(780px, 100%); max-height: 92dvh; overflow: auto; border-radius: 36px; padding: 24px; display: flex; flex-direction: column; gap: 14px; text-align: center; animation: rise 0.34s var(--spring) both; }
     .viewer-box img, .viewer-box video { width: 100%; max-height: 62dvh; object-fit: contain; border-radius: 20px; background: #000; }
     .viewer-box audio { width: 100%; margin-top: 12px; }
     .viewer-box iframe { width: 100%; height: 62dvh; border: 0; border-radius: 20px; background: #fff; }
-    .vgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    video.cam { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 18px; background: #000; }
+
+    .call-stage {
+      position: relative; width: min(920px, 100%); height: min(84dvh, 720px);
+      border-radius: 40px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+      padding: 22px; background: radial-gradient(circle at 50% 35%, rgba(10,132,255,0.28), rgba(4,7,17,0.95));
+    }
+    .call-remote { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #050814; }
+    .call-pip {
+      position: absolute; right: 20px; top: 76px; width: min(210px, 34vw); aspect-ratio: 3/4;
+      object-fit: cover; border-radius: 24px; border: 1.5px solid var(--rim);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.65); background: #0b1120; z-index: 2;
+    }
+    .call-top { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: center; }
+    .call-badge { padding: 8px 16px; border-radius: 999px; background: rgba(0,0,0,0.45); backdrop-filter: blur(18px); border: 1px solid var(--rim); font-weight: 700; }
+    .call-dock { position: relative; z-index: 3; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .ring-orb { width: 92px; height: 92px; margin: 6px auto; border-radius: 999px; display: grid; place-items: center; font-family: "Space Grotesk", sans-serif; font-size: 28px; font-weight: 700; background: linear-gradient(145deg, var(--cyan), var(--blue)); animation: pulseRing 1.6s infinite; }
     .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    video.cam { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 20px; background: #000; }
+
+    @media (max-width: 860px) {
+      #app { padding: 0; }
+      .shell { grid-template-columns: 1fr; gap: 0; }
+      .sidebar {
+        display: none; position: fixed; inset: 12px; z-index: 90;
+      }
+      .sidebar.open { display: flex; animation: rise 0.25s var(--spring) both; }
+      .stage { border-radius: 0; }
+      .mobile-only { display: inline-flex; }
+      .call-stage { height: 94dvh; border-radius: 30px; }
+    }
   </style>
 </head>
 <body>
-  <div class="aurora"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
+  <div class="aurora"><div class="blob one"></div><div class="blob two"></div><div class="blob three"></div></div>
+  <div id="toastStack"></div>
 
   <section id="auth">
-    <div class="auth-box glass">
+    <div class="auth-card glass">
+      <div class="auth-brand">iOS 27 Liquid Glass</div>
       <h1>AETHER</h1>
       <p>Kim olarak giriş yapıyorsun?</p>
-      <div class="auth-grid">
-        <button class="who" data-who="Fatih">Fatih</button>
-        <button class="who" data-who="Fettah">Fettah</button>
-        <button class="who" data-who="Öbaspi">Öbaspi</button>
-        <button class="who" data-who="Akçınar">Akçınar</button>
+      <div class="who-grid">
+        <button class="who-btn" data-who="Fatih">Fatih</button>
+        <button class="who-btn" data-who="Fettah">Fettah</button>
+        <button class="who-btn" data-who="Öbaspi">Öbaspi</button>
+        <button class="who-btn" data-who="Akçınar">Akçınar</button>
       </div>
     </div>
   </section>
 
   <section id="app">
-    <div class="layout">
-      <aside class="sidebar glass">
-        <div class="me-badge" id="meBadge">Sen: Fatih</div>
-        <div id="contactList" style="display:flex;flex-direction:column;gap:6px;"></div>
+    <div class="shell">
+      <aside class="sidebar glass" id="sidebar">
+        <div class="me-card">
+          <div>
+            <div style="font-size:11px;color:var(--sub);">Aktif Hesap</div>
+            <strong id="meName">Fatih</strong>
+          </div>
+          <button class="pill mobile-only" id="closeSidebar">Kapat</button>
+        </div>
+        <div class="contact-list" id="contactList"></div>
       </aside>
 
       <div class="stage glass">
         <header class="topbar">
-          <div class="identity">
+          <div class="peer-box">
+            <button class="pill mobile-only" id="openSidebar">Kişiler</button>
             <div class="avatar" id="peerAv">AK</div>
             <div>
-              <div class="title" id="peerName">Akçınar</div>
-              <div class="sub" id="statusTxt">Bağlanıyor...</div>
+              <div class="peer-title" id="peerName">Akçınar</div>
+              <div class="peer-sub" id="statusTxt">Bağlanıyor...</div>
             </div>
           </div>
           <div class="actions">
-            <button class="chip pri" id="installBtn">PWA Yükle</button>
-            <button class="chip" id="searchBtn">Ara</button>
-            <button class="chip" id="camBtn">Kamera</button>
-            <button class="chip" id="voiceBtn">Sesli</button>
-            <button class="chip" id="vidBtn">Görüntülü</button>
-            <button class="chip" id="notifBtn">Push Aç</button>
-            <button class="chip bad" id="wipeBtn">Temizle</button>
+            <button class="pill pri" id="installBtn">PWA Yükle</button>
+            <button class="pill" id="searchBtn">Ara</button>
+            <button class="pill" id="camBtn">Kamera</button>
+            <button class="pill" id="voiceBtn">Sesli Ara</button>
+            <button class="pill" id="vidBtn">Görüntülü</button>
+            <button class="pill" id="notifBtn">Push Aç</button>
+            <button class="pill bad" id="wipeBtn">Temizle</button>
           </div>
         </header>
 
-        <div class="drawer-bar" id="pinBar"><span id="pinTxt"></span><button class="chip" id="unpinBtn">Kaldır</button></div>
-        <div class="drawer-bar" id="searchBar"><input id="searchInput" placeholder="Mesajlarda ara..." /><span id="searchCount" style="font-size:12px;color:var(--sub);"></span></div>
+        <div class="strip" id="pinBar"><span id="pinTxt"></span><button class="pill" id="unpinBtn">Kaldır</button></div>
+        <div class="strip" id="searchBar"><input id="searchInput" placeholder="Mesajlarda ara..." /><span id="searchCount" style="font-size:12px;color:var(--sub);"></span></div>
         <main id="stream"></main>
-        <div class="drawer-bar" id="replyBar"><span id="replyTxt"></span><button class="chip" id="cancelReply">İptal</button></div>
+        <div class="strip" id="replyBar"><span id="replyTxt"></span><button class="pill" id="cancelReply">İptal</button></div>
 
         <footer class="composer">
           <input type="file" id="fileInput" hidden />
-          <button class="chip" id="fileBtn">+</button>
-          <button class="chip" id="gifBtn">GIF</button>
-          <button class="chip" id="micBtn">Ses</button>
+          <button class="pill" id="fileBtn">+</button>
+          <button class="pill" id="gifBtn">GIF</button>
+          <button class="pill" id="micBtn">Ses</button>
           <input id="composerInput" placeholder="Mesaj, YouTube veya GIF linki..." autocomplete="off" />
-          <button class="chip pri" id="sendBtn">Gönder</button>
+          <button class="pill pri" id="sendBtn">Gönder</button>
         </footer>
       </div>
     </div>
   </section>
 
-  <div id="gifPanel" class="glass"><div class="gif-top"><input id="gifInput" placeholder="Giphy'de ara..." /><button class="chip bad" id="gifClose">Kapat</button></div><div class="gif-grid" id="gifGrid"></div></div>
-  <div class="overlay" id="viewerModal"><div class="sheet glass"><div id="viewerTitle" style="font-weight:700;">Önizleme</div><div class="viewer-box" id="viewerBody"></div><div class="row"><a class="chip" id="viewerDownload" download>İndir</a><button class="chip pri" id="viewerClose">Kapat</button></div></div></div>
-  <div class="overlay" id="camModal"><div class="sheet glass"><div style="font-weight:700;">Kamera</div><video class="cam" id="camVideo" autoplay playsinline muted></video><div class="row"><button class="chip pri" id="snapBtn">Gönder</button><button class="chip bad" id="camClose">Kapat</button></div></div></div>
-  <div class="overlay" id="ringModal"><div class="sheet glass"><div id="ringTitle" style="font-size:20px;font-weight:800;">Gelen Arama</div><div id="ringSub" style="color:var(--sub);">Cevapla veya reddet</div><div class="row"><button class="chip pri" id="acceptBtn">Aç</button><button class="chip bad" id="rejectBtn">Reddet</button></div></div></div>
-  <div class="overlay" id="callModal"><div class="sheet glass"><div id="callTitle" style="font-weight:700;">Arama</div><div class="vgrid"><video class="cam" id="localVid" autoplay playsinline muted></video><video class="cam" id="remoteVid" autoplay playsinline></video></div><div class="row"><button class="chip" id="muteBtn">Mikrofon Kapat</button><button class="chip" id="shareBtn">Ekran Paylaş</button><button class="chip bad" id="hangupBtn">Kapat</button></div></div></div>
+  <div id="gifPanel" class="glass">
+    <div class="gif-top">
+      <input id="gifInput" placeholder="Giphy'de ara..." />
+      <button class="pill bad" id="gifClose">Kapat</button>
+    </div>
+    <div class="gif-grid" id="gifGrid"></div>
+  </div>
+
+  <div class="overlay" id="viewerModal">
+    <div class="sheet glass">
+      <div id="viewerTitle" style="font-weight:700;font-size:16px;">Önizleme</div>
+      <div class="viewer-box" id="viewerBody"></div>
+      <div class="row">
+        <a class="pill" id="viewerDownload" download>İndir</a>
+        <button class="pill pri" id="viewerClose">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="camModal">
+    <div class="sheet glass">
+      <div style="font-weight:700;">Kamera</div>
+      <video class="cam" id="camVideo" autoplay playsinline muted></video>
+      <div class="row"><button class="pill pri" id="snapBtn">Gönder</button><button class="pill bad" id="camClose">Kapat</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="ringModal">
+    <div class="sheet glass">
+      <div class="ring-orb" id="ringAv">AK</div>
+      <div id="ringTitle" style="font-size:21px;font-weight:800;">Gelen Arama</div>
+      <div id="ringSub" style="color:var(--sub);">Cevapla veya reddet</div>
+      <div class="row"><button class="pill pri" id="acceptBtn">Aç</button><button class="pill bad" id="rejectBtn">Reddet</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="callModal">
+    <div class="call-stage glass">
+      <video class="call-remote" id="remoteVid" autoplay playsinline></video>
+      <video class="call-pip" id="localVid" autoplay playsinline muted></video>
+      <div class="call-top">
+        <div class="call-badge" id="callTitle">Arama</div>
+        <div class="call-badge" id="callTimer">00:00</div>
+      </div>
+      <div class="call-dock">
+        <button class="pill" id="muteBtn">Mikrofon Kapat</button>
+        <button class="pill" id="camToggleBtn">Kamera Kapat</button>
+        <button class="pill" id="shareBtn">Ekran Paylaş</button>
+        <button class="pill bad" id="hangupBtn">Kapat</button>
+      </div>
+    </div>
+  </div>
 
   <script type="module" src="/app.js"></script>
 </body>
