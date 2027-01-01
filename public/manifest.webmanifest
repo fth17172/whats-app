@@ -1,0 +1,12 @@
+{
+  "name": "AETHER Liquid Glass",
+  "short_name": "AETHER",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#050814",
+  "theme_color": "#050814",
+  "icons": [
+    { "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='32' fill='%230a84ff'/%3E%3Ctext x='50%25' y='58%25' dominant-baseline='middle' text-anchor='middle' font-size='64' fill='white' font-family='sans-serif'%3EA%3C/text%3E%3C/svg%3E", "sizes": "128x128", "type": "image/svg+xml" }
+  ]
+}
