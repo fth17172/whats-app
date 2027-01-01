@@ -4,8 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#050814" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.webmanifest" />
   <title>AETHER — Liquid Glass</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,226 +14,96 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #050814;
-      --glass: rgba(15, 22, 42, 0.50);
-      --glass-2: rgba(25, 37, 68, 0.68);
-      --rim: rgba(255, 255, 255, 0.30);
-      --hair: rgba(255, 255, 255, 0.12);
-      --ink: #f7faff;
-      --sub: #99a9c6;
-      --blue: #0a84ff;
-      --cyan: #38bdf8;
-      --violet: #a855f7;
-      --green: #32d74b;
-      --amber: #ffd60a;
-      --red: #ff453a;
-      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --bg: #050814; --glass: rgba(15, 22, 42, 0.52); --glass-2: rgba(25, 37, 68, 0.72);
+      --rim: rgba(255, 255, 255, 0.30); --hair: rgba(255, 255, 255, 0.12);
+      --ink: #f7faff; --sub: #99a9c6; --blue: #0a84ff; --cyan: #38bdf8;
+      --green: #32d74b; --amber: #ffd60a; --red: #ff453a; --spring: cubic-bezier(0.22, 1, 0.36, 1);
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body { height: 100%; overflow: hidden; }
-    body {
-      font-family: "Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-      color: var(--ink);
-      background: var(--bg);
-      -webkit-font-smoothing: antialiased;
-    }
+    body { font-family: "Instrument Sans", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+    .aurora { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .orb { position: absolute; border-radius: 999px; filter: blur(95px); opacity: 0.55; animation: drift 16s ease-in-out infinite alternate; }
+    .orb.a { width: 520px; height: 520px; top: -140px; left: -100px; background: rgba(10,132,255,0.45); }
+    .orb.b { width: 460px; height: 460px; top: 18%; right: -120px; background: rgba(168,85,247,0.36); animation-delay: -5s; }
+    .orb.c { width: 540px; height: 540px; bottom: -220px; left: 28%; background: rgba(56,189,248,0.28); animation-delay: -10s; }
+    @keyframes drift { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(42px,-34px) scale(1.12); } }
+    @keyframes popIn { 0% { opacity: 0; transform: scale(0.95); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes msgIn { 0% { opacity: 0; transform: translateY(10px) scale(0.97); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+    .glass { position: relative; z-index: 1; background: var(--glass); backdrop-filter: blur(52px) saturate(210%); -webkit-backdrop-filter: blur(52px) saturate(210%); border: 1px solid var(--hair); box-shadow: inset 0 1px 0 var(--rim), 0 34px 100px rgba(0,0,0,0.68); }
 
-    /* Hareketli Liquid Glass Arka Plan */
-    .aurora {
-      position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
-    }
-    .orb {
-      position: absolute; border-radius: 999px; filter: blur(90px); opacity: 0.55;
-      animation: drift 16s ease-in-out infinite alternate;
-    }
-    .orb.a { width: 520px; height: 520px; top: -140px; left: -100px; background: rgba(10, 132, 255, 0.45); }
-    .orb.b { width: 460px; height: 460px; top: 18%; right: -120px; background: rgba(168, 85, 247, 0.36); animation-delay: -5s; }
-    .orb.c { width: 540px; height: 540px; bottom: -220px; left: 28%; background: rgba(56, 189, 248, 0.28); animation-delay: -10s; }
-    @keyframes drift {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(42px, -34px) scale(1.12); }
-    }
-
-    .glass {
-      position: relative; z-index: 1;
-      background: var(--glass);
-      backdrop-filter: blur(52px) saturate(210%);
-      -webkit-backdrop-filter: blur(52px) saturate(210%);
-      border: 1px solid var(--hair);
-      box-shadow:
-        inset 0 1px 0 var(--rim),
-        inset 0 -1px 0 rgba(255, 255, 255, 0.06),
-        0 34px 100px rgba(0, 0, 0, 0.68);
-    }
-
-    /* Giriş */
     #auth { position: relative; z-index: 2; height: 100dvh; display: grid; place-items: center; padding: 20px; }
-    .auth-box {
-      width: min(440px, 100%); border-radius: 42px; padding: 36px 26px; text-align: center;
-      animation: popIn 0.55s var(--spring) both;
-    }
-    .auth-box h1 { font-family: "Syne", sans-serif; font-size: 36px; font-weight: 800; letter-spacing: -0.04em; margin-bottom: 6px; }
+    .auth-box { width: min(440px, 100%); border-radius: 42px; padding: 36px 26px; text-align: center; animation: popIn 0.5s var(--spring) both; }
+    .auth-box h1 { font-family: "Syne", sans-serif; font-size: 36px; font-weight: 800; margin-bottom: 6px; }
     .auth-box p { color: var(--sub); font-size: 13.5px; margin-bottom: 22px; }
     .auth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
-    .who {
-      padding: 18px 14px; border-radius: 26px; border: 1px solid var(--rim);
-      background: linear-gradient(160deg, rgba(255,255,255,0.11), rgba(255,255,255,0.03));
-      color: var(--ink); font-size: 15.5px; font-weight: 700;
-      cursor: pointer; transition: transform 0.28s var(--spring), background 0.25s, border-color 0.25s;
-    }
-    .who:hover { transform: translateY(-3px) scale(1.015); background: rgba(10,132,255,0.26); border-color: var(--cyan); }
-    .who:active { transform: scale(0.97); }
+    .who { padding: 18px 14px; border-radius: 26px; border: 1px solid var(--rim); background: rgba(255,255,255,0.08); color: var(--ink); font-size: 15.5px; font-weight: 700; cursor: pointer; transition: 0.25s var(--spring); }
+    .who:hover { transform: translateY(-2px); background: rgba(10,132,255,0.28); border-color: var(--cyan); }
 
-    /* Uygulama */
     #app { position: relative; z-index: 2; display: none; height: 100dvh; padding: 14px; }
-    .stage {
-      width: 100%; max-width: 1100px; height: 100%; margin: 0 auto;
-      border-radius: 40px; overflow: hidden; display: flex; flex-direction: column;
-      animation: popIn 0.48s var(--spring) both;
-    }
-    @media (max-width: 780px) { #app { padding: 0; } .stage { border-radius: 0; } }
+    .layout { display: grid; grid-template-columns: 250px 1fr; gap: 12px; width: 100%; max-width: 1220px; height: 100%; margin: 0 auto; }
+    @media (max-width: 820px) { #app { padding: 0; } .layout { grid-template-columns: 1fr; gap: 0; } .sidebar { display: none; } }
 
-    .topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 13px 20px; background: var(--glass-2); border-bottom: 1px solid var(--hair);
-    }
-    .identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .avatar {
-      width: 44px; height: 44px; border-radius: 999px; display: grid; place-items: center;
-      font-family: "Syne", sans-serif; font-weight: 800; font-size: 14px;
-      background: linear-gradient(145deg, rgba(56,189,248,0.6), rgba(168,85,247,0.5));
-      border: 1px solid var(--rim);
-    }
-    .title { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
-    .sub { font-size: 12px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .sub.ok { color: var(--green); }
-    .sub.warn { color: var(--amber); }
+    .sidebar { border-radius: 38px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .me-badge { padding: 12px 14px; border-radius: 22px; background: rgba(255,255,255,0.07); border: 1px solid var(--rim); font-weight: 700; }
+    .contact { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 20px; border: 1px solid transparent; background: rgba(255,255,255,0.04); color: var(--ink); font-weight: 600; cursor: pointer; transition: 0.2s var(--spring); }
+    .contact.active { background: rgba(10,132,255,0.28); border-color: var(--cyan); }
 
+    .stage { border-radius: 38px; overflow: hidden; display: flex; flex-direction: column; }
+    @media (max-width: 820px) { .stage { border-radius: 0; } }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px; background: var(--glass-2); border-bottom: 1px solid var(--hair); }
+    .identity { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .avatar { width: 42px; height: 42px; border-radius: 999px; display: grid; place-items: center; font-family: "Syne", sans-serif; font-weight: 800; background: linear-gradient(145deg, rgba(56,189,248,0.6), rgba(168,85,247,0.5)); border: 1px solid var(--rim); }
+    .title { font-size: 15.5px; font-weight: 700; }
+    .sub { font-size: 12px; color: var(--sub); }
+    .sub.ok { color: var(--green); } .sub.warn { color: var(--amber); }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .chip {
-      height: 34px; padding: 0 13px; border-radius: 999px;
-      border: 1px solid var(--hair); background: rgba(255,255,255,0.08);
-      color: var(--ink); font-size: 12.5px; font-weight: 600; cursor: pointer;
-      transition: transform 0.2s var(--spring), background 0.2s, border-color 0.2s;
-    }
-    .chip:hover { transform: translateY(-1px); background: rgba(255,255,255,0.17); border-color: var(--rim); }
-    .chip:active { transform: scale(0.95); }
+    .chip { height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--hair); background: rgba(255,255,255,0.08); color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.2s var(--spring); }
+    .chip:hover { background: rgba(255,255,255,0.18); }
     .chip.pri { background: linear-gradient(145deg, #2997ff, #0a84ff); color: #fff; border: 0; }
     .chip.bad { color: var(--red); border-color: rgba(255,69,58,0.42); }
     .chip.rec { background: var(--red); color: #fff; border: 0; }
 
-    .drawer-bar {
-      display: none; padding: 8px 20px; align-items: center; justify-content: space-between; gap: 10px;
-      background: rgba(255,255,255,0.04); border-bottom: 1px solid var(--hair); font-size: 12.5px;
-    }
-    .drawer-bar.open { display: flex; animation: slideDown 0.26s var(--spring) both; }
-    .drawer-bar input {
-      flex: 1; height: 34px; padding: 0 14px; border-radius: 999px;
-      border: 1px solid var(--hair); background: rgba(0,0,0,0.34); color: var(--ink); outline: none;
-    }
+    .drawer-bar { display: none; padding: 8px 18px; align-items: center; justify-content: space-between; gap: 10px; background: rgba(255,255,255,0.04); border-bottom: 1px solid var(--hair); font-size: 12.5px; }
+    .drawer-bar.open { display: flex; }
+    .drawer-bar input { flex: 1; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--hair); background: rgba(0,0,0,0.34); color: var(--ink); outline: none; }
 
-    #stream { flex: 1; overflow-y: auto; padding: 22px 20px; display: flex; flex-direction: column; gap: 11px; scroll-behavior: smooth; }
-    .bubble {
-      position: relative; max-width: min(74%, 560px); padding: 11px 15px 9px;
-      border-radius: 26px 26px 26px 9px;
-      background: linear-gradient(160deg, rgba(38, 52, 84, 0.78), rgba(20, 29, 48, 0.74));
-      border: 1px solid var(--hair);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 12px 30px rgba(0,0,0,0.28);
-      align-self: flex-start; word-break: break-word;
-      animation: msgIn 0.36s var(--spring) both;
-    }
-    .bubble.me {
-      align-self: flex-end; border-radius: 26px 26px 9px 26px;
-      background: linear-gradient(155deg, rgba(41,151,255,0.92), rgba(10,132,255,0.78));
-      border-color: rgba(255,255,255,0.28);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.34), 0 14px 36px rgba(10,132,255,0.28);
-    }
-    @keyframes msgIn {
-      0% { opacity: 0; transform: translateY(12px) scale(0.96); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @keyframes popIn {
-      0% { opacity: 0; transform: scale(0.95); }
-      100% { opacity: 1; transform: scale(1); }
-    }
-    @keyframes slideDown {
-      0% { opacity: 0; transform: translateY(-8px); }
-      100% { opacity: 1; transform: translateY(0); }
-    }
-
+    #stream { flex: 1; overflow-y: auto; padding: 20px 18px; display: flex; flex-direction: column; gap: 10px; }
+    .bubble { position: relative; max-width: min(74%, 560px); padding: 11px 15px 9px; border-radius: 26px 26px 26px 9px; background: rgba(30, 42, 70, 0.78); border: 1px solid var(--hair); align-self: flex-start; word-break: break-word; animation: msgIn 0.34s var(--spring) both; }
+    .bubble.me { align-self: flex-end; border-radius: 26px 26px 9px 26px; background: linear-gradient(155deg, rgba(41,151,255,0.92), rgba(10,132,255,0.78)); border-color: rgba(255,255,255,0.28); }
     .who-tag { font-size: 10.5px; font-weight: 700; color: var(--cyan); margin-bottom: 3px; }
     .bubble.me .who-tag { display: none; }
-    .quote {
-      font-size: 12px; color: rgba(247,250,255,0.84);
-      padding: 5px 10px; border-radius: 12px;
-      background: rgba(0,0,0,0.25); border-left: 2.5px solid #fff; margin-bottom: 6px;
-    }
-    .copy { font-size: 14.5px; line-height: 1.5; white-space: pre-wrap; }
+    .quote { font-size: 12px; padding: 5px 10px; border-radius: 12px; background: rgba(0,0,0,0.25); border-left: 2.5px solid #fff; margin-bottom: 6px; }
+    .copy { font-size: 14.5px; line-height: 1.48; white-space: pre-wrap; }
     .copy.del { font-style: italic; opacity: 0.72; }
-
-    .meta {
-      display: flex; justify-content: flex-end; align-items: center; gap: 5px;
-      margin-top: 6px; font-size: 10.5px; color: rgba(247,250,255,0.74);
-    }
+    .meta { display: flex; justify-content: flex-end; align-items: center; gap: 5px; margin-top: 6px; font-size: 10.5px; color: rgba(247,250,255,0.74); }
     .ticks { font-weight: 800; letter-spacing: -0.25em; padding-right: 4px; }
-    .ticks.sent { color: rgba(247,250,255,0.65); }
-    .ticks.delivered { color: rgba(247,250,255,0.95); }
-    .ticks.read { color: #7dd3fc; }
-
-    .hover-bar {
-      display: none; position: absolute; top: -15px; right: 10px; padding: 2px 7px; gap: 2px;
-      border-radius: 999px; background: var(--glass-2); border: 1px solid var(--rim);
-      backdrop-filter: blur(22px);
-    }
+    .ticks.sent { color: rgba(247,250,255,0.65); } .ticks.delivered { color: #fff; } .ticks.read { color: #7dd3fc; }
+    .hover-bar { display: none; position: absolute; top: -15px; right: 10px; padding: 2px 7px; gap: 2px; border-radius: 999px; background: var(--glass-2); border: 1px solid var(--rim); }
     .bubble:hover .hover-bar { display: flex; }
     .hover-bar button { background: none; border: 0; color: var(--ink); font-size: 11.5px; padding: 3px 6px; cursor: pointer; }
-
     .reacts { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
     .rpill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(0,0,0,0.32); border: 1px solid var(--hair); }
-
-    .media-thumb { max-width: 100%; max-height: 300px; border-radius: 18px; margin-top: 7px; display: block; object-fit: cover; cursor: pointer; transition: transform 0.25s var(--spring); }
-    .media-thumb:hover { transform: scale(1.015); }
-    .media-card {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      margin-top: 7px; padding: 10px 13px; border-radius: 16px;
-      background: rgba(0,0,0,0.30); border: 1px solid var(--hair); font-size: 13px;
-    }
-    .media-card button {
-      height: 28px; padding: 0 11px; border-radius: 999px; border: 0;
-      background: rgba(255,255,255,0.18); color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer;
-    }
+    .media-thumb { max-width: 100%; max-height: 300px; border-radius: 18px; margin-top: 7px; display: block; object-fit: cover; cursor: pointer; }
+    .media-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 7px; padding: 10px 13px; border-radius: 16px; background: rgba(0,0,0,0.30); border: 1px solid var(--hair); font-size: 13px; }
+    .media-card button { height: 28px; padding: 0 11px; border-radius: 999px; border: 0; background: rgba(255,255,255,0.18); color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer; }
     .yt { margin-top: 8px; border-radius: 18px; overflow: hidden; border: 1px solid var(--hair); background: #000; }
     .yt iframe { width: 100%; aspect-ratio: 16/9; border: 0; display: block; }
 
-    .composer {
-      display: flex; gap: 8px; padding: 12px 18px; align-items: center;
-      background: var(--glass-2); border-top: 1px solid var(--hair);
-    }
-    #composerInput {
-      flex: 1; height: 43px; padding: 0 16px; border-radius: 999px;
-      border: 1px solid var(--hair); background: rgba(0,0,0,0.34); color: var(--ink); outline: none; font-size: 14px;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    #composerInput:focus { border-color: var(--cyan); box-shadow: 0 0 0 4px rgba(56,189,248,0.16); }
+    .composer { display: flex; gap: 8px; padding: 12px 16px; align-items: center; background: var(--glass-2); border-top: 1px solid var(--hair); }
+    #composerInput { flex: 1; height: 43px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--hair); background: rgba(0,0,0,0.34); color: var(--ink); outline: none; font-size: 14px; }
 
-    /* Giphy */
-    #gifPanel {
-      display: none; position: fixed; bottom: 84px; right: 22px;
-      width: min(510px, calc(100vw - 24px)); padding: 14px; border-radius: 32px;
-      flex-direction: column; gap: 10px; z-index: 50;
-    }
-    #gifPanel.open { display: flex; animation: popIn 0.3s var(--spring) both; }
+    #gifPanel { display: none; position: fixed; bottom: 84px; right: 22px; width: min(510px, calc(100vw - 24px)); padding: 14px; border-radius: 32px; flex-direction: column; gap: 10px; z-index: 50; }
+    #gifPanel.open { display: flex; }
     .gif-top { display: flex; gap: 8px; }
     .gif-top input { flex: 1; height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--hair); background: rgba(0,0,0,0.34); color: var(--ink); outline: none; }
     .gif-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 310px; overflow-y: auto; }
     .gif-cell { aspect-ratio: 1/1; border-radius: 16px; overflow: hidden; border: 1px solid var(--hair); cursor: pointer; background: #000; }
     .gif-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    /* Modallar */
     .overlay { display: none; position: fixed; inset: 0; place-items: center; padding: 18px; background: rgba(2,5,12,0.82); backdrop-filter: blur(22px); z-index: 70; }
     .overlay.open { display: grid; }
-    .sheet { width: min(760px, 100%); max-height: 90dvh; overflow: auto; border-radius: 34px; padding: 22px; display: flex; flex-direction: column; gap: 14px; text-align: center; animation: popIn 0.34s var(--spring) both; }
+    .sheet { width: min(760px, 100%); max-height: 90dvh; overflow: auto; border-radius: 34px; padding: 22px; display: flex; flex-direction: column; gap: 14px; text-align: center; }
     .viewer-box img, .viewer-box video { width: 100%; max-height: 62dvh; object-fit: contain; border-radius: 20px; background: #000; }
     .viewer-box audio { width: 100%; margin-top: 12px; }
     .viewer-box iframe { width: 100%; height: 62dvh; border: 0; border-radius: 20px; background: #fff; }
@@ -249,7 +118,7 @@
   <section id="auth">
     <div class="auth-box glass">
       <h1>AETHER</h1>
-      <p>Liquid Glass • PWA • 1-1 Hat</p>
+      <p>Kim olarak giriş yapıyorsun?</p>
       <div class="auth-grid">
         <button class="who" data-who="Fatih">Fatih</button>
         <button class="who" data-who="Fettah">Fettah</button>
@@ -260,408 +129,55 @@
   </section>
 
   <section id="app">
-    <div class="stage glass">
-      <header class="topbar">
-        <div class="identity">
-          <div class="avatar" id="peerAv">FT</div>
-          <div>
-            <div class="title" id="peerName">Fettah</div>
-            <div class="sub" id="statusTxt">Bağlanıyor...</div>
+    <div class="layout">
+      <aside class="sidebar glass">
+        <div class="me-badge" id="meBadge">Sen: Fatih</div>
+        <div id="contactList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </aside>
+
+      <div class="stage glass">
+        <header class="topbar">
+          <div class="identity">
+            <div class="avatar" id="peerAv">AK</div>
+            <div>
+              <div class="title" id="peerName">Akçınar</div>
+              <div class="sub" id="statusTxt">Bağlanıyor...</div>
+            </div>
           </div>
-        </div>
-        <div class="actions">
-          <button class="chip" id="installBtn" style="display:none;">PWA Kur</button>
-          <button class="chip" id="searchBtn">Ara</button>
-          <button class="chip" id="camBtn">Kamera</button>
-          <button class="chip" id="voiceBtn">Sesli</button>
-          <button class="chip" id="vidBtn">Görüntülü</button>
-          <button class="chip" id="notifBtn">Bildirim</button>
-          <button class="chip bad" id="wipeBtn">Temizle</button>
-        </div>
-      </header>
+          <div class="actions">
+            <button class="chip pri" id="installBtn">PWA Yükle</button>
+            <button class="chip" id="searchBtn">Ara</button>
+            <button class="chip" id="camBtn">Kamera</button>
+            <button class="chip" id="voiceBtn">Sesli</button>
+            <button class="chip" id="vidBtn">Görüntülü</button>
+            <button class="chip" id="notifBtn">Push Aç</button>
+            <button class="chip bad" id="wipeBtn">Temizle</button>
+          </div>
+        </header>
 
-      <div class="drawer-bar" id="pinBar"><span id="pinTxt"></span><button class="chip" id="unpinBtn">Kaldır</button></div>
-      <div class="drawer-bar" id="searchBar"><input id="searchInput" placeholder="Mesajlarda ara..." /><span id="searchCount" style="font-size:12px;color:var(--sub);"></span></div>
-      <main id="stream"></main>
-      <div class="drawer-bar" id="replyBar"><span id="replyTxt"></span><button class="chip" id="cancelReply">İptal</button></div>
+        <div class="drawer-bar" id="pinBar"><span id="pinTxt"></span><button class="chip" id="unpinBtn">Kaldır</button></div>
+        <div class="drawer-bar" id="searchBar"><input id="searchInput" placeholder="Mesajlarda ara..." /><span id="searchCount" style="font-size:12px;color:var(--sub);"></span></div>
+        <main id="stream"></main>
+        <div class="drawer-bar" id="replyBar"><span id="replyTxt"></span><button class="chip" id="cancelReply">İptal</button></div>
 
-      <footer class="composer">
-        <input type="file" id="fileInput" hidden />
-        <button class="chip" id="fileBtn">+</button>
-        <button class="chip" id="gifBtn">GIF</button>
-        <button class="chip" id="micBtn">Ses</button>
-        <input id="composerInput" placeholder="Mesaj, YouTube veya GIF linki..." autocomplete="off" />
-        <button class="chip pri" id="sendBtn">Gönder</button>
-      </footer>
+        <footer class="composer">
+          <input type="file" id="fileInput" hidden />
+          <button class="chip" id="fileBtn">+</button>
+          <button class="chip" id="gifBtn">GIF</button>
+          <button class="chip" id="micBtn">Ses</button>
+          <input id="composerInput" placeholder="Mesaj, YouTube veya GIF linki..." autocomplete="off" />
+          <button class="chip pri" id="sendBtn">Gönder</button>
+        </footer>
+      </div>
     </div>
   </section>
 
-  <div id="gifPanel" class="glass">
-    <div class="gif-top">
-      <input id="gifInput" placeholder="Giphy'de ara..." />
-      <button class="chip bad" id="gifClose">Kapat</button>
-    </div>
-    <div class="gif-grid" id="gifGrid"></div>
-  </div>
-
-  <div class="overlay" id="viewerModal">
-    <div class="sheet glass">
-      <div id="viewerTitle" style="font-weight:700;font-size:16px;">Önizleme</div>
-      <div class="viewer-box" id="viewerBody"></div>
-      <div class="row">
-        <a class="chip" id="viewerDownload" download>İndir</a>
-        <button class="chip pri" id="viewerClose">Kapat</button>
-      </div>
-    </div>
-  </div>
-
+  <div id="gifPanel" class="glass"><div class="gif-top"><input id="gifInput" placeholder="Giphy'de ara..." /><button class="chip bad" id="gifClose">Kapat</button></div><div class="gif-grid" id="gifGrid"></div></div>
+  <div class="overlay" id="viewerModal"><div class="sheet glass"><div id="viewerTitle" style="font-weight:700;">Önizleme</div><div class="viewer-box" id="viewerBody"></div><div class="row"><a class="chip" id="viewerDownload" download>İndir</a><button class="chip pri" id="viewerClose">Kapat</button></div></div></div>
   <div class="overlay" id="camModal"><div class="sheet glass"><div style="font-weight:700;">Kamera</div><video class="cam" id="camVideo" autoplay playsinline muted></video><div class="row"><button class="chip pri" id="snapBtn">Gönder</button><button class="chip bad" id="camClose">Kapat</button></div></div></div>
-  <div class="overlay" id="ringModal"><div class="sheet glass"><div id="ringTitle" style="font-size:20px;font-weight:800;">Gelen Arama</div><div id="ringSub" style="color:var(--sub);font-size:13.5px;">Cevapla veya reddet</div><div class="row"><button class="chip pri" id="acceptBtn">Aç</button><button class="chip bad" id="rejectBtn">Reddet</button></div></div></div>
+  <div class="overlay" id="ringModal"><div class="sheet glass"><div id="ringTitle" style="font-size:20px;font-weight:800;">Gelen Arama</div><div id="ringSub" style="color:var(--sub);">Cevapla veya reddet</div><div class="row"><button class="chip pri" id="acceptBtn">Aç</button><button class="chip bad" id="rejectBtn">Reddet</button></div></div></div>
   <div class="overlay" id="callModal"><div class="sheet glass"><div id="callTitle" style="font-weight:700;">Arama</div><div class="vgrid"><video class="cam" id="localVid" autoplay playsinline muted></video><video class="cam" id="remoteVid" autoplay playsinline></video></div><div class="row"><button class="chip" id="muteBtn">Mikrofon Kapat</button><button class="chip" id="shareBtn">Ekran Paylaş</button><button class="chip bad" id="hangupBtn">Kapat</button></div></div></div>
 
-  <script>
-    const SB_URL = "https://rhjsvgyfrzxwkilqsghj.supabase.co";
-    const SB_KEY = "sb_publishable_mgXH_b7_EwI1JWlKjgzhvQ__yQnYJu8";
-    const GIPHY_KEY = "51TlBLGoCO8avcYpV5xml3Z1iEiyfVOD";
-    const BROKER = "wss://broker.hivemq.com:8884/mqtt";
-    const USERS = ["Fatih", "Fettah", "Öbaspi", "Akçınar"];
-    const T_CHAT = "aether-lg/chat";
-    const T_TYPING = "aether-lg/typing";
-    const T_SYNC = "aether-lg/sync";
-    const META_KEY = "aether_lg_meta_v1";
-    const MAX_DB_FILE_CHARS = 500000;
-
-    const $ = (id) => document.getElementById(id);
-    let me = null, peerName = "Fettah", mqttClient = null, peer = null, dbReady = false, idb = null, deferredPrompt = null;
-    let activeCall = null, pendingCall = null, localStream = null, camStream = null, screenTrack = null;
-    let recorder = null, audioChunks = [], replyRef = null, typingTimer = null, muted = false, ringTimer = null, audioCtx = null;
-    const msgs = new Map();
-
-    const peerIdOf = (name) => "aether-lg-" + name.toLowerCase().replace(/[^a-z0-9]/g, "") + "-991";
-
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault(); deferredPrompt = e;
-      if ($("installBtn")) $("installBtn").style.display = "inline-flex";
-    });
-    $("installBtn").onclick = async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; $("installBtn").style.display = "none";
-    };
-
-    function openIDB() {
-      return new Promise((resolve) => {
-        if (!("indexedDB" in window)) return resolve(null);
-        const req = indexedDB.open("aether_lg_db", 1);
-        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains("files")) req.result.createObjectStore("files"); };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => resolve(null);
-      });
-    }
-    async function saveFileIDB(id, fileObj) { if (!idb || !fileObj?.data) return; try { idb.transaction("files", "readwrite").objectStore("files").put(fileObj, id); } catch {} }
-    function getFileIDB(id) {
-      return new Promise((resolve) => {
-        if (!idb) return resolve(null);
-        try {
-          const req = idb.transaction("files", "readonly").objectStore("files").get(id);
-          req.onsuccess = () => resolve(req.result || null); req.onerror = () => resolve(null);
-        } catch { resolve(null); }
-      });
-    }
-
-    function initPWA() {
-      try {
-        const manifest = { name: "AETHER Liquid Glass", short_name: "AETHER", start_url: "/", scope: "/", display: "standalone", background_color: "#050814", theme_color: "#050814" };
-        const link = document.createElement("link"); link.rel = "manifest";
-        link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
-        document.head.appendChild(link);
-        if ("serviceWorker" in navigator) {
-          const sw = URL.createObjectURL(new Blob([`self.addEventListener("install",()=>self.skipWaiting());self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));`], { type: "text/javascript" }));
-          navigator.serviceWorker.register(sw, { scope: "/" }).catch(() => {});
-        }
-      } catch {}
-    }
-
-    function notifyUser(title, body) {
-      if (!("Notification" in window) || Notification.permission !== "granted" || document.hasFocus()) return;
-      try { new Notification(title, { body }); } catch {}
-    }
-
-    function status(t, cls = "") { const el = $("statusTxt"); el.textContent = t; el.className = "sub " + cls; }
-    function saveMeta() { try { localStorage.setItem(META_KEY, JSON.stringify([...msgs.values()].slice(-200).map(({ file, ...rest }) => ({ ...rest, hasFile: Boolean(file?.data) })))); } catch {} }
-    async function loadMeta() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(META_KEY) || "[]");
-        for (const m of raw) msgs.set(m.id, { ...m, file: m.hasFile ? await getFileIDB(m.id) : null });
-      } catch {}
-    }
-
-    async function dbFetchLight() {
-      try {
-        const res = await fetch(`${SB_URL}/rest/v1/messages?select=id,sender,text,reply_to,reactions,edited_at,deleted,pinned,ts&order=ts.desc&limit=80`, { headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` } });
-        if (!res.ok) return false;
-        const rows = await res.json();
-        for (const r of rows.reverse()) {
-          const prev = msgs.get(r.id);
-          const file = prev?.file || (await getFileIDB(r.id));
-          msgs.set(r.id, { id: r.id, sender: r.sender, text: r.text || "", replyTo: r.reply_to || null, file, reactions: r.reactions || {}, editedAt: r.edited_at || null, deleted: Boolean(r.deleted), pinned: Boolean(r.pinned), receipt: prev?.receipt || "delivered", ts: Number(r.ts) || Date.now() });
-        }
-        dbReady = true; saveMeta(); return true;
-      } catch { return false; }
-    }
-
-    async function dbInsert(m) {
-      const safeFile = m.file?.data && m.file.data.length <= MAX_DB_FILE_CHARS ? m.file : null;
-      try {
-        const res = await fetch(`${SB_URL}/rest/v1/messages`, {
-          method: "POST",
-          headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, "Content-Type": "application/json", Prefer: "return=minimal" },
-          body: JSON.stringify({ id: m.id, sender: m.sender, text: m.text, reply_to: m.replyTo, file_json: safeFile, reactions: m.reactions, edited_at: null, deleted: false, pinned: false, ts: m.ts })
-        });
-        if (res.ok) { dbReady = true; return true; }
-        status(`DB ${res.status} • MQTT aktif`, "warn"); return false;
-      } catch { status("DB ağ • MQTT aktif", "warn"); return false; }
-    }
-
-    async function dbPatch(id, patch) {
-      try { await fetch(`${SB_URL}/rest/v1/messages?id=eq.${encodeURIComponent(id)}`, { method: "PATCH", headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(patch) }); } catch {}
-    }
-
-    async function searchGiphy(q = "") {
-      const term = q.trim();
-      const grid = $("gifGrid");
-      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--sub);padding:14px;">Yükleniyor...</div>`;
-      try {
-        const url = term ? `https://api.giphy.com/v1/gifs/search?api_key=${GIPHY_KEY}&q=${encodeURIComponent(term)}&limit=24&rating=pg-13` : `https://api.giphy.com/v1/gifs/trending?api_key=${GIPHY_KEY}&limit=24&rating=pg-13`;
-        const json = await (await fetch(url)).json();
-        grid.replaceChildren();
-        (json.data || []).forEach((g) => {
-          const preview = g.images?.fixed_height_small?.url || g.images?.fixed_height?.url;
-          const full = g.images?.downsized_medium?.url || g.images?.original?.url || preview;
-          if (!full) return;
-          const cell = document.createElement("div"); cell.className = "gif-cell";
-          const img = document.createElement("img"); img.src = preview || full; img.loading = "lazy"; img.alt = g.title || "gif";
-          cell.appendChild(img); cell.onclick = () => { sendMsg({ text: full }); $("gifPanel").classList.remove("open"); };
-          grid.appendChild(cell);
-        });
-      } catch { grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--red);padding:14px;font-size:12.5px;">Giphy isteği başarısız</div>`; }
-    }
-
-    function openViewer(title, file) {
-      $("viewerTitle").textContent = title || file.name || "Önizleme";
-      const box = $("viewerBody"); box.replaceChildren();
-      const dl = $("viewerDownload"); dl.href = file.data; dl.download = file.name || "dosya";
-      if (file.type?.startsWith("image/")) { const img = document.createElement("img"); img.src = file.data; box.appendChild(img); }
-      else if (file.type?.startsWith("video/")) { const v = document.createElement("video"); v.src = file.data; v.controls = true; v.autoplay = true; box.appendChild(v); }
-      else if (file.type?.startsWith("audio/")) { const a = document.createElement("audio"); a.src = file.data; a.controls = true; a.autoplay = true; box.appendChild(a); }
-      else if (file.type === "application/pdf") { const f = document.createElement("iframe"); f.src = file.data; box.appendChild(f); }
-      else { const p = document.createElement("div"); p.style.cssText = "padding:24px;color:var(--sub);"; p.textContent = "Önizleme desteklenmiyor; İndir butonunu kullanabilirsin."; box.appendChild(p); }
-      $("viewerModal").classList.add("open");
-    }
-
-    function ytId(t) { const m = (t || "").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{11})/); return m ? m[1] : null; }
-    function isGif(t) { return /^https?:\/\/\S+\.(gif|webp)(\?\S*)?$/i.test((t || "").trim()); }
-
-    function updatePin() {
-      const p = [...msgs.values()].filter((m) => m.pinned && !m.deleted).pop();
-      if (!p) { $("pinBar").classList.remove("open"); return; }
-      $("pinTxt").textContent = `📌 ${p.sender}: ${(p.text || p.file?.name || "Medya").slice(0, 80)}`;
-      $("pinBar").classList.add("open");
-    }
-
-    function renderFeed(filter = "") {
-      const q = filter.trim().toLowerCase();
-      const stream = $("stream"); stream.replaceChildren();
-      const list = [...msgs.values()].sort((a, b) => a.ts - b.ts);
-      let hits = 0;
-
-      for (const m of list) {
-        if (q && !(m.text || "").toLowerCase().includes(q)) continue;
-        hits++;
-        const bubble = document.createElement("article"); bubble.className = "bubble" + (m.sender === me ? " me" : "");
-        const menu = document.createElement("div"); menu.className = "hover-bar";
-        const add = (lbl, fn) => { const b = document.createElement("button"); b.textContent = lbl; b.onclick = fn; menu.appendChild(b); };
-        add("↩", () => { replyRef = `${m.sender}: ${(m.text || m.file?.name || "Medya").slice(0, 60)}`; $("replyTxt").textContent = replyRef; $("replyBar").classList.add("open"); $("composerInput").focus(); });
-        ["👍", "😂", "❤️", "🔥"].forEach((emo) => add(emo, () => reactMsg(m.id, emo)));
-        add("📌", () => pinMsg(m.id, !m.pinned));
-        if (m.text && !m.deleted) add("Kopyala", () => navigator.clipboard?.writeText(m.text));
-        if (m.sender === me && !m.deleted) { add("Düzenle", () => editMsg(m.id)); add("Sil", () => deleteMsg(m.id)); }
-        bubble.appendChild(menu);
-
-        const who = document.createElement("div"); who.className = "who-tag"; who.textContent = m.sender; bubble.appendChild(who);
-        if (m.replyTo) { const qb = document.createElement("div"); qb.className = "quote"; qb.textContent = m.replyTo; bubble.appendChild(qb); }
-
-        if (m.deleted) {
-          const d = document.createElement("div"); d.className = "copy del"; d.textContent = "Bu mesaj silindi"; bubble.appendChild(d);
-        } else {
-          if (m.text) {
-            if (isGif(m.text)) { const img = document.createElement("img"); img.className = "media-thumb"; img.src = m.text.trim(); img.alt = "gif"; img.onclick = () => openViewer("GIF", { name: "gif.gif", type: "image/gif", data: m.text.trim() }); bubble.appendChild(img); }
-            else { const body = document.createElement("div"); body.className = "copy"; body.textContent = m.text; bubble.appendChild(body); }
-            const vid = ytId(m.text);
-            if (vid) { const wrap = document.createElement("div"); wrap.className = "yt"; const iframe = document.createElement("iframe"); iframe.src = `https://www.youtube.com/embed/${vid}`; iframe.loading = "lazy"; iframe.allowFullscreen = true; wrap.appendChild(iframe); bubble.appendChild(wrap); }
-          }
-          if (m.file?.data) {
-            if (m.file.type?.startsWith("image/")) { const img = document.createElement("img"); img.className = "media-thumb"; img.src = m.file.data; img.onclick = () => openViewer(m.file.name, m.file); bubble.appendChild(img); }
-            else { const card = document.createElement("div"); card.className = "media-card"; const name = document.createElement("span"); name.textContent = m.file.name || "Dosya"; const btn = document.createElement("button"); btn.textContent = "İzle / Aç"; btn.onclick = () => openViewer(m.file.name, m.file); card.append(name, btn); bubble.appendChild(card); }
-          }
-        }
-
-        const rEntries = Object.entries(m.reactions || {}).filter(([, c]) => c > 0);
-        if (rEntries.length) { const rb = document.createElement("div"); rb.className = "reacts"; rEntries.forEach(([emo, c]) => { const t = document.createElement("span"); t.className = "rpill"; t.textContent = `${emo} ${c}`; rb.appendChild(t); }); bubble.appendChild(rb); }
-
-        const meta = document.createElement("div"); meta.className = "meta";
-        const t = new Date(m.ts).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-        meta.textContent = m.editedAt ? `${t} • düzenlendi` : t;
-        if (m.sender === me) { const state = m.receipt || "sent"; const ticks = document.createElement("span"); ticks.className = `ticks ${state}`; ticks.textContent = state === "sent" ? "✓" : "✓✓"; meta.appendChild(ticks); }
-        bubble.appendChild(meta);
-        stream.appendChild(bubble);
-      }
-
-      $("searchCount").textContent = q ? `${hits} sonuç` : "";
-      stream.scrollTop = stream.scrollHeight;
-      updatePin();
-    }
-
-    async function sendMsg(payload) {
-      const m = { id: crypto.randomUUID(), sender: me, text: payload.text || "", replyTo: replyRef || null, file: payload.file || null, reactions: {}, editedAt: null, deleted: false, pinned: false, receipt: "sent", ts: Date.now() };
-      replyRef = null; $("replyBar").classList.remove("open");
-      if (m.file?.data) await saveFileIDB(m.id, m.file);
-      msgs.set(m.id, m); saveMeta(); renderFeed($("searchInput").value);
-      mqttClient?.publish(T_CHAT, JSON.stringify(m));
-      const ok = await dbInsert(m);
-      if (ok) { m.receipt = "delivered"; saveMeta(); renderFeed($("searchInput").value); status("Senkron • Supabase + MQTT", "ok"); }
-    }
-
-    async function reactMsg(id, emo) { const m = msgs.get(id); if (!m) return; m.reactions = m.reactions || {}; m.reactions[emo] = (m.reactions[emo] || 0) + 1; saveMeta(); renderFeed($("searchInput").value); mqttClient?.publish(T_SYNC, JSON.stringify({ type: "react", id, reactions: m.reactions })); await dbPatch(id, { reactions: m.reactions }); }
-    async function editMsg(id) { const m = msgs.get(id); if (!m) return; const next = prompt("Düzenle:", m.text); if (next === null || !next.trim()) return; m.text = next.trim(); m.editedAt = Date.now(); saveMeta(); renderFeed($("searchInput").value); mqttClient?.publish(T_SYNC, JSON.stringify({ type: "edit", id, text: m.text, editedAt: m.editedAt })); await dbPatch(id, { text: m.text, edited_at: m.editedAt }); }
-    async function deleteMsg(id) { const m = msgs.get(id); if (!m) return; m.deleted = true; saveMeta(); renderFeed($("searchInput").value); mqttClient?.publish(T_SYNC, JSON.stringify({ type: "delete", id })); await dbPatch(id, { deleted: true }); }
-    async function pinMsg(id, pinned) { const m = msgs.get(id); if (!m) return; m.pinned = pinned; saveMeta(); renderFeed($("searchInput").value); mqttClient?.publish(T_SYNC, JSON.stringify({ type: "pin", id, pinned })); await dbPatch(id, { pinned }); }
-
-    function ring(on) {
-      clearInterval(ringTimer); ringTimer = null; if (!on) return;
-      try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); const beep = () => { const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = 740; g.gain.value = 0.06; o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.22); }; beep(); ringTimer = setInterval(beep, 1100); } catch {}
-    }
-
-    function initPeer() {
-      peer = new Peer(peerIdOf(me));
-      peer.on("call", (call) => {
-        pendingCall = call;
-        const caller = call.metadata?.from || peerName;
-        $("ringTitle").textContent = call.metadata?.video ? "Gelen Görüntülü Arama" : "Gelen Sesli Arama";
-        $("ringSub").textContent = `${caller} arıyor`;
-        $("ringModal").classList.add("open"); ring(true);
-        notifyUser(caller, "Seni arıyor...");
-      });
-    }
-
-    function openCall(stream, title) { localStream = stream; muted = false; screenTrack = null; $("muteBtn").textContent = "Mikrofon Kapat"; $("shareBtn").textContent = "Ekran Paylaş"; $("localVid").srcObject = stream; $("callTitle").textContent = title; $("callModal").classList.add("open"); }
-    function hangup() { ring(false); const c = activeCall; activeCall = null; c?.close(); screenTrack?.stop(); screenTrack = null; localStream?.getTracks().forEach((t) => t.stop()); localStream = null; $("localVid").srcObject = null; $("remoteVid").srcObject = null; $("callModal").classList.remove("open"); }
-
-    async function callPeer(video) {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video });
-      openCall(stream, video ? "Görüntülü Arama" : "Sesli Arama");
-      const call = peer.call(peerIdOf(peerName), stream, { metadata: { video, from: me } });
-      activeCall = call;
-      call.on("stream", (remote) => { $("remoteVid").srcObject = remote; });
-      call.on("close", () => { if (activeCall === call) hangup(); });
-    }
-
-    async function boot(who) {
-      me = who;
-      peerName = USERS.find((u) => u !== who) || "Fettah";
-      $("auth").style.display = "none"; $("app").style.display = "flex";
-      $("peerName").textContent = `${peerName} (${me})`;
-      $("peerAv").textContent = peerName.slice(0, 2).toUpperCase();
-      initPWA(); idb = await openIDB(); await loadMeta(); renderFeed(); initPeer();
-      await dbFetchLight(); renderFeed();
-
-      if (window.supabase) {
-        const sb = window.supabase.createClient(SB_URL, SB_KEY);
-        sb.channel("aether-lg-rt").on("postgres_changes", { event: "*", schema: "public", table: "messages" }, async (p) => {
-          const r = p.new; if (!r?.id) return;
-          const prev = msgs.get(r.id);
-          const file = prev?.file || (await getFileIDB(r.id));
-          msgs.set(r.id, { id: r.id, sender: r.sender, text: r.text || "", replyTo: r.reply_to || null, file, reactions: r.reactions || {}, editedAt: r.edited_at || null, deleted: Boolean(r.deleted), pinned: Boolean(r.pinned), receipt: prev?.receipt || "read", ts: Number(r.ts) || Date.now() });
-          saveMeta(); renderFeed($("searchInput").value);
-        }).subscribe();
-      }
-
-      mqttClient = mqtt.connect(BROKER);
-      mqttClient.on("connect", () => {
-        status(dbReady ? "Senkron • Supabase + MQTT" : "Yerel + MQTT", dbReady ? "ok" : "warn");
-        mqttClient.subscribe([T_CHAT, T_TYPING, T_SYNC]);
-        const mineIds = [...msgs.values()].filter((m) => m.sender !== me).map((m) => m.id);
-        if (mineIds.length) mqttClient.publish(T_SYNC, JSON.stringify({ type: "read", by: me, ids: mineIds.slice(-30) }));
-      });
-
-      mqttClient.on("message", async (topic, raw) => {
-        try {
-          const d = JSON.parse(raw.toString());
-          if (topic === T_CHAT && d?.id) {
-            if (d.file?.data) await saveFileIDB(d.id, d.file);
-            const isIncoming = d.sender !== me;
-            msgs.set(d.id, { ...d, receipt: isIncoming ? "read" : (msgs.get(d.id)?.receipt || "delivered") });
-            saveMeta(); renderFeed($("searchInput").value);
-            if (isIncoming) {
-              mqttClient?.publish(T_SYNC, JSON.stringify({ type: "read", by: me, ids: [d.id] }));
-              notifyUser(d.sender, d.text || d.file?.name || "Yeni mesaj");
-            }
-          } else if (topic === T_TYPING && d.sender !== me) {
-            status(`${d.sender} yazıyor...`, "ok"); clearTimeout(typingTimer);
-            typingTimer = setTimeout(() => status(dbReady ? "Senkron • Supabase + MQTT" : "Yerel + MQTT", dbReady ? "ok" : "warn"), 1600);
-          } else if (topic === T_SYNC) {
-            if (d.type === "read" && d.by !== me && Array.isArray(d.ids)) {
-              d.ids.forEach((id) => { const m = msgs.get(id); if (m && m.sender === me) m.receipt = "read"; });
-              saveMeta(); renderFeed($("searchInput").value); return;
-            }
-            const m = msgs.get(d.id); if (!m) return;
-            if (d.type === "react") m.reactions = d.reactions;
-            if (d.type === "edit") { m.text = d.text; m.editedAt = d.editedAt; }
-            if (d.type === "delete") m.deleted = true;
-            if (d.type === "pin") m.pinned = d.pinned;
-            saveMeta(); renderFeed($("searchInput").value);
-          }
-        } catch {}
-      });
-    }
-
-    document.querySelectorAll(".who").forEach((b) => b.onclick = () => boot(b.dataset.who));
-    $("notifBtn").onclick = async () => { if (!("Notification" in window)) return; const p = await Notification.requestPermission(); $("notifBtn").textContent = p === "granted" ? "Bildirim Açık" : "Bildirim"; };
-    $("viewerClose").onclick = () => { $("viewerBody").replaceChildren(); $("viewerModal").classList.remove("open"); };
-    $("sendBtn").onclick = () => { const t = $("composerInput").value.trim(); if (!t) return; $("composerInput").value = ""; sendMsg({ text: t }); };
-    $("composerInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("sendBtn").click(); else mqttClient?.publish(T_TYPING, JSON.stringify({ sender: me })); });
-    $("cancelReply").onclick = () => { replyRef = null; $("replyBar").classList.remove("open"); };
-    $("unpinBtn").onclick = () => { const p = [...msgs.values()].filter((m) => m.pinned).pop(); if (p) pinMsg(p.id, false); };
-    $("searchBtn").onclick = () => { $("searchBar").classList.toggle("open"); $("searchInput").focus(); };
-    $("searchInput").oninput = (e) => renderFeed(e.target.value);
-
-    $("gifBtn").onclick = () => { $("gifPanel").classList.toggle("open"); if ($("gifPanel").classList.contains("open")) searchGiphy($("gifInput").value); };
-    $("gifClose").onclick = () => $("gifPanel").classList.remove("open");
-    let gifDeb = null;
-    $("gifInput").oninput = (e) => { clearTimeout(gifDeb); gifDeb = setTimeout(() => searchGiphy(e.target.value), 280); };
-
-    $("fileBtn").onclick = () => $("fileInput").click();
-    $("fileInput").onchange = (e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => sendMsg({ file: { name: f.name, type: f.type, data: r.result } }); r.readAsDataURL(f); e.target.value = ""; };
-
-    $("micBtn").onclick = async () => {
-      if (recorder && recorder.state === "recording") { recorder.stop(); $("micBtn").classList.remove("rec"); $("micBtn").textContent = "Ses"; return; }
-      const s = await navigator.mediaDevices.getUserMedia({ audio: true }); audioChunks = []; recorder = new MediaRecorder(s);
-      recorder.ondataavailable = (e) => audioChunks.push(e.data);
-      recorder.onstop = () => { const b = new Blob(audioChunks, { type: "audio/webm" }); const r = new FileReader(); r.onload = () => sendMsg({ file: { name: "ses.webm", type: "audio/webm", data: r.result } }); r.readAsDataURL(b); s.getTracks().forEach((t) => t.stop()); };
-      recorder.start(); $("micBtn").classList.add("rec"); $("micBtn").textContent = "Durdur";
-    };
-
-    $("camBtn").onclick = async () => { camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); $("camVideo").srcObject = camStream; $("camModal").classList.add("open"); };
-    $("snapBtn").onclick = () => { const v = $("camVideo"), c = document.createElement("canvas"); c.width = v.videoWidth || 640; c.height = v.videoHeight || 480; c.getContext("2d").drawImage(v, 0, 0, c.width, c.height); sendMsg({ file: { name: `foto-${Date.now()}.jpg`, type: "image/jpeg", data: c.toDataURL("image/jpeg", 0.78) } }); $("camClose").click(); };
-    $("camClose").onclick = () => { camStream?.getTracks().forEach((t) => t.stop()); camStream = null; $("camModal").classList.remove("open"); };
-
-    $("voiceBtn").onclick = () => callPeer(false);
-    $("vidBtn").onclick = () => callPeer(true);
-    $("acceptBtn").onclick = async () => { ring(false); if (!pendingCall) return; const call = pendingCall; pendingCall = null; $("ringModal").classList.remove("open"); const video = Boolean(call.metadata?.video); const s = await navigator.mediaDevices.getUserMedia({ audio: true, video }); openCall(s, video ? "Görüntülü Arama" : "Sesli Arama"); call.answer(s); activeCall = call; call.on("stream", (r) => { $("remoteVid").srcObject = r; }); call.on("close", () => { if (activeCall === call) hangup(); }); };
-    $("rejectBtn").onclick = () => { ring(false); pendingCall?.close(); pendingCall = null; $("ringModal").classList.remove("open"); };
-    $("muteBtn").onclick = () => { if (!localStream) return; muted = !muted; localStream.getAudioTracks().forEach((t) => (t.enabled = !muted)); $("muteBtn").textContent = muted ? "Mikrofon Aç" : "Mikrofon Kapat"; };
-    $("shareBtn").onclick = async () => { if (!activeCall?.peerConnection) return; const sender = activeCall.peerConnection.getSenders().find((s) => s.track?.kind === "video"); if (!sender) return; if (screenTrack) { const camS = await navigator.mediaDevices.getUserMedia({ video: true }); const t = camS.getVideoTracks()[0]; await sender.replaceTrack(t); screenTrack.stop(); screenTrack = null; $("localVid").srcObject = camS; $("shareBtn").textContent = "Ekran Paylaş"; return; } const disp = await navigator.mediaDevices.getDisplayMedia({ video: true }); screenTrack = disp.getVideoTracks()[0]; await sender.replaceTrack(screenTrack); $("localVid").srcObject = disp; $("shareBtn").textContent = "Kameraya Dön"; screenTrack.onended = () => $("shareBtn").click(); };
-    $("hangupBtn").onclick = hangup;
-    $("wipeBtn").onclick = () => { localStorage.removeItem(META_KEY); msgs.clear(); renderFeed(); };
-  </script>
+  <script type="module" src="/app.js"></script>
 </body>
 </html>
